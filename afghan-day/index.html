@@ -2,12 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>她們的一天｜今天，你做了幾件事？</title>
-<meta name="description" content="勾出你今天會做的事，看看有幾件，是有些人不能做的。每一項都附聯合國文件來源。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#161513">
+<title>她們的一天｜我可以忍受黑暗，如果我不曾見過太陽</title>
+<meta name="description" content="按住不放，去做你今天的每一件事。看看在阿富汗，哪些事被禁止。每一項都附聯合國文件來源。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="今天，你做了幾件事？">
-<meta property="og:description" content="勾出你今天會做的事，看看有幾件，是有些人不能做的。">
+<meta property="og:title" content="我可以忍受黑暗，如果我不曾見過太陽">
+<meta property="og:description" content="按住不放，去做你今天的每一件事。">
 <meta property="og:url" content="https://youzi900g-bblin.github.io/game/afghan-day/">
 <meta property="og:image" content="https://youzi900g-bblin.github.io/game/afghan-day/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,6 +19,7 @@
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
+<a class="skip" href="#play">跳到主要內容</a>
 
 <header class="top">
   <div class="container top__row">
@@ -31,70 +33,81 @@
 
 <main id="top">
 
-<p class="challenge container" id="challenge" hidden></p>
-
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero__text">
-    <h1 id="hero-title">今天，<br>你做了幾件事？</h1>
-    <p class="lead">勾出你今天會做的事</p>
-    <div class="wants" id="wants" role="group" aria-label="勾選你今天會做的事"></div>
-    <p class="tally" id="tally"></p>
-
-    <div class="card stage" id="stage" aria-live="polite">
-      <p class="summary" id="summary"></p>
-      <a class="stage__cta" href="#result">做成分享圖</a>
-
-      <article class="scene" id="scene-school" data-scene="school" data-label="去學校上課">
-        <p class="scene__q">你想去學校上課</p>
-        <p class="verdict">不行</p>
-        <p class="reason">在阿富汗，自 2021 年 9 月起，女孩被禁止就讀六年級以上；女性自 2022 年 12 月起不能上大學。<a class="fn" href="#src-1">[1]</a></p>
-        <p class="reason">聯合國兒童基金會統計，超過 260 萬名女孩因此失去中學教育；聯合國教科文組織的估計為 240 萬。<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p>
+<section class="play" id="play" aria-labelledby="play-title">
+  <h1 class="visually-hidden" id="play-title">她們的一天：按住，去做你今天的每一件事</h1>
+  <ol class="ledger" id="ledger" aria-hidden="true"></ol>
+  <div class="stage" id="stage">
+    <div class="stage__bg" id="bg" aria-hidden="true"></div>
+    <div class="scenes" id="scenes" aria-live="polite">
+      <article class="scene" id="scene-school" data-scene="school" data-label="去學校上課" data-time="07:30" data-cta="去上課" data-bg="img/classroom.jpg" data-cap="2014 年，帕爾萬省一所學校的空教室。照片早於現行禁令">
+        <p class="scene__time">07:30</p>
+        <p class="scene__q"><span>你想去學校上課</span></p>
+        <div class="scene__reveal">
+          <p class="verdict">不行</p>
+          <p class="reason">在阿富汗，自 2021 年 9 月起，女孩被禁止就讀六年級以上；女性自 2022 年 12 月起不能上大學。<a class="fn" href="#src-1">[1]</a></p>
+          <p class="reason">聯合國兒童基金會統計，超過 260 萬名女孩因此失去中學教育；聯合國教科文組織的估計為 240 萬。<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p>
+        </div>
       </article>
-
-      <article class="scene" id="scene-work" data-scene="work" data-label="上班">
-        <p class="scene__q">你想去上班</p>
-        <p class="verdict">大多不行</p>
-        <p class="reason">當局禁止女性在公務體系、國內外非政府組織與美容院等原本提供就業的領域工作。女性勞動參與率 24%，男性 89%。<a class="fn" href="#src-5">[5]</a><a class="fn" href="#src-3">[3]</a></p>
-        <p class="reason">年輕女性中有 78% 沒有就學、就業或職訓，約為男性的 4 倍。<a class="fn" href="#src-3">[3]</a></p>
+      <article class="scene" id="scene-work" data-scene="work" data-label="上班" data-time="09:00" data-cta="去上班">
+        <p class="scene__time">09:00</p>
+        <p class="scene__q"><span>你想去上班</span></p>
+        <div class="scene__reveal">
+          <p class="verdict">大多不行</p>
+          <p class="reason">當局禁止女性在公務體系、國內外非政府組織與美容院等原本提供就業的領域工作。女性勞動參與率 24%，男性 89%。<a class="fn" href="#src-5">[5]</a><a class="fn" href="#src-3">[3]</a></p>
+          <p class="reason">年輕女性中有 78% 沒有就學、就業或職訓，約為男性的 4 倍。<a class="fn" href="#src-3">[3]</a></p>
+        </div>
       </article>
-
-      <article class="scene" id="scene-transit" data-scene="transit" data-label="自己搭公車">
-        <p class="scene__q">你想自己搭大眾運輸</p>
-        <p class="verdict">不行</p>
-        <p class="reason">2024 年的〈勸善懲惡法〉禁止女性獨自搭乘大眾運輸，也不能看與自己沒有血緣或婚姻關係的男性。<a class="fn" href="#src-4">[4]</a></p>
-        <p class="reason">64% 的女性表示獨自出門覺得不安全，男性是 2%。<a class="fn" href="#src-4">[4]</a></p>
+      <article class="scene" id="scene-transit" data-scene="transit" data-label="自己搭公車" data-time="12:30" data-cta="搭上公車">
+        <p class="scene__time">12:30</p>
+        <p class="scene__q"><span>你想自己搭大眾運輸</span></p>
+        <div class="scene__reveal">
+          <p class="verdict">不行</p>
+          <p class="reason">2024 年的〈勸善懲惡法〉禁止女性獨自搭乘大眾運輸，也不能看與自己沒有血緣或婚姻關係的男性。<a class="fn" href="#src-4">[4]</a></p>
+          <p class="reason">64% 的女性表示獨自出門覺得不安全，男性是 2%。<a class="fn" href="#src-4">[4]</a></p>
+        </div>
       </article>
-
-      <article class="scene" id="scene-park" data-scene="park" data-label="去公園或健身房">
-        <p class="scene__q">你想去公園或健身房</p>
-        <p class="verdict">不行</p>
-        <p class="reason">女性被禁止進入公園、健身房與運動俱樂部等公共空間。<a class="fn" href="#src-5">[5]</a></p>
+      <article class="scene" id="scene-park" data-scene="park" data-label="去公園或健身房" data-time="15:00" data-cta="走進公園">
+        <p class="scene__time">15:00</p>
+        <p class="scene__q"><span>你想去公園或健身房</span></p>
+        <div class="scene__reveal">
+          <p class="verdict">不行</p>
+          <p class="reason">女性被禁止進入公園、健身房與運動俱樂部等公共空間。<a class="fn" href="#src-5">[5]</a></p>
+        </div>
       </article>
-
-      <article class="scene" id="scene-face" data-scene="face" data-label="不遮臉出門">
-        <p class="scene__q">你想不遮臉出門</p>
-        <p class="verdict">不行</p>
-        <p class="reason">〈勸善懲惡法〉要求女性在公共場合遮蓋全身與臉。當局於 2024 年 8 月 21 日宣布批准。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+      <article class="scene" id="scene-face" data-scene="face" data-label="不遮臉出門" data-time="17:30" data-cta="不遮臉出門">
+        <p class="scene__time">17:30</p>
+        <p class="scene__q"><span>你想不遮臉出門</span></p>
+        <div class="scene__reveal">
+          <p class="verdict">不行</p>
+          <p class="reason">〈勸善懲惡法〉要求女性在公共場合遮蓋全身與臉。當局於 2024 年 8 月 21 日宣布批准。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+        </div>
       </article>
-
-      <article class="scene" id="scene-voice" data-scene="voice" data-label="在外面開口說話">
-        <p class="scene__q">你想在外面開口說話</p>
-        <p class="verdict">不行</p>
-        <p class="reason">同一部法律禁止女性在公共場合發聲。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+      <article class="scene" id="scene-voice" data-scene="voice" data-label="在外面開口說話" data-time="19:00" data-cta="開口說話">
+        <p class="scene__time">19:00</p>
+        <p class="scene__q"><span>你想在外面開口說話</span></p>
+        <div class="scene__reveal">
+          <p class="verdict">不行</p>
+          <p class="reason">同一部法律禁止女性在公共場合發聲。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+        </div>
       </article>
     </div>
+    <div class="controls" id="controls"></div>
+    <p class="note stage__cap" id="cap"></p>
+    <div class="end" id="end" hidden>
+      <p class="end__line">我可以忍受黑暗，<br>如果我不曾見過太陽。</p>
+      <p class="end__fact">你今天會做的這六件事，在阿富汗都被禁止或受限。</p>
+      <div class="actions">
+        <a class="btn" href="#result">做成分享圖</a>
+        <button class="btn btn--secondary" type="button" id="again">再玩一次</button>
+      </div>
+    </div>
   </div>
-
-  <figure class="hero__photo">
-    <img src="img/classroom.jpg" width="1000" height="1250" alt="一間空教室：窗邊有一張課桌椅，桌面上放著一本紅色練習簿，窗外是空曠的田野。" fetchpriority="high">
-    <figcaption>2014 年，帕爾萬省一所學校的空教室。照片早於現行禁令</figcaption>
-  </figure>
 </section>
 
 <section class="result container" id="result" hidden aria-labelledby="result-title">
   <div class="result__text">
-    <h2 id="result-title">你今天會做的 <span class="num" id="count">0</span> 件事，她們做不到</h2>
-    <p class="lead">傳給一位還沒看過的人，請對方也勾一次</p>
+    <h2 id="result-title">我可以忍受黑暗，<br>如果我不曾見過太陽</h2>
+    <p class="lead">傳給一位還沒玩過的人，請對方也按住一次</p>
     <div class="formats" role="radiogroup" aria-label="圖片尺寸">
       <button class="fmt" type="button" role="radio" aria-checked="false" data-fmt="tall">直式 9:16</button>
       <button class="fmt" type="button" role="radio" aria-checked="true" data-fmt="four">4:5</button>
@@ -153,15 +166,6 @@
   </figure>
 </section>
 
-<section class="daily container" id="daily" hidden aria-labelledby="daily-title">
-  <h2 id="daily-title">今日一件事</h2>
-  <p class="lead" id="daily-lead"></p>
-  <div class="card daily__card" id="daily-slot"></div>
-  <div class="actions">
-    <button class="btn btn--secondary" type="button" id="daily-share">傳給朋友</button>
-  </div>
-</section>
-
 <section class="timeline container" id="timeline" aria-labelledby="timeline-title">
   <h2 id="timeline-title">2021 年至 2026 年的主要事件</h2>
   <ol class="rows">
@@ -208,8 +212,6 @@
 </section>
 
 </main>
-
-<div class="sharebar" id="sharebar"><span id="sharebar-text"></span><a class="btn" href="#result">做成分享圖</a></div>
 
 <footer class="foot">
   <div class="container foot__grid">

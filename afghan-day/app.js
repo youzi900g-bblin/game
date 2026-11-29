@@ -1,107 +1,195 @@
 (function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var HOLD = 700;
+  var play = document.getElementById('play');
   var stage = document.getElementById('stage');
-  var wantsEl = document.getElementById('wants');
-  var summary = document.getElementById('summary');
+  var ledger = document.getElementById('ledger');
+  var controls = document.getElementById('controls');
+  var bg = document.getElementById('bg');
+  var cap = document.getElementById('cap');
+  var endEl = document.getElementById('end');
   var resultSection = document.getElementById('result');
-  var countEl = document.getElementById('count');
   var note = document.getElementById('share-note');
   var altText = document.getElementById('alt-text');
   var canvas = document.getElementById('card');
-  var tally = document.getElementById('tally');
-  var bar = document.getElementById('sharebar');
-  var barText = document.getElementById('sharebar-text');
-  var resultInView = false;
   var formats = { tall: [1080, 1920], four: [1080, 1350], square: [1080, 1080] };
   var fmt = 'four';
+  var SLOGAN = ['我可以忍受黑暗，', '如果我不曾見過太陽。'];
 
   var scenes = Array.prototype.map.call(stage.querySelectorAll('.scene'), function (el) {
     return {
       key: el.dataset.scene,
       label: el.dataset.label,
+      time: el.dataset.time,
+      cta: el.dataset.cta,
+      bg: el.dataset.bg || '',
+      cap: el.dataset.cap || '',
       verdict: el.querySelector('.verdict').textContent.trim(),
       el: el
     };
   });
-  var chips = [];
+  var idx = 0, denied = false, finished = false;
 
   function token(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
-
   function baseUrl() {
     return location.href.split('#')[0].split('?')[0];
   }
+  function today() {
+    return new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long' }).format(new Date());
+  }
 
-  /* chips are built from the scene articles, which stay the single source of truth */
-  scenes.forEach(function (s) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'want';
-    b.setAttribute('aria-pressed', 'false');
-    b.dataset.scene = s.key;
-    var lab = document.createElement('span');
-    lab.className = 'want__label';
-    lab.textContent = s.label;
-    var box = document.createElement('span');
-    box.className = 'want__box';
-    box.setAttribute('aria-hidden', 'true');
-    b.appendChild(lab);
-    b.appendChild(box);
-    b.addEventListener('click', function () {
-      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
-      render();
-    });
-    wantsEl.appendChild(b);
-    chips.push(b);
+  /* ledger: the day, one row per scene */
+  var ledgerRows = scenes.map(function (s) {
+    var li = document.createElement('li');
+    var t = document.createElement('span');
+    t.className = 'ledger__t';
+    t.textContent = s.time;
+    var l = document.createElement('span');
+    l.className = 'ledger__l';
+    l.textContent = s.label;
+    li.appendChild(t);
+    li.appendChild(l);
+    ledger.appendChild(li);
+    return li;
   });
 
-  function selected() {
-    return scenes.filter(function (s) {
-      return stage.querySelector('.scene.is-open[data-scene="' + s.key + '"]');
+  /* controls: one hold button, one next button */
+  var hold = document.createElement('button');
+  hold.type = 'button';
+  hold.className = 'hold';
+  var holdFill = document.createElement('span');
+  holdFill.className = 'hold__fill';
+  var label = document.createElement('span');
+  label.className = 'hold__label';
+  hold.appendChild(holdFill);
+  hold.appendChild(label);
+  var hint = document.createElement('p');
+  hint.className = 'hold__hint';
+  hint.textContent = '按住不放';
+  var next = document.createElement('button');
+  next.type = 'button';
+  next.className = 'btn next';
+  next.hidden = true;
+  controls.appendChild(hold);
+  controls.appendChild(hint);
+  controls.appendChild(next);
+
+  function show(i) {
+    idx = i;
+    denied = false;
+    stage.classList.remove('is-denied');
+    var s = scenes[i];
+    scenes.forEach(function (o, n) {
+      o.el.classList.toggle('is-current', n === i);
+      o.el.classList.remove('is-denied');
+      ledgerRows[n].classList.toggle('is-now', n === i);
+      if (n >= i) ledgerRows[n].classList.remove('is-denied');
     });
+    label.textContent = '按住：' + s.cta;
+    hold.setAttribute('aria-label', s.cta + '。按住不放，或用鍵盤按 Enter');
+    hold.hidden = false;
+    hint.hidden = false;
+    hint.textContent = '按住不放';
+    next.hidden = true;
+    if (s.bg) { bg.style.backgroundImage = 'url(' + s.bg + ')'; bg.classList.add('is-on'); }
+    else bg.classList.remove('is-on');
+    cap.textContent = s.cap;
+    holdFill.style.transform = '';
   }
 
-  function render() {
-    var on = chips.filter(function (c) { return c.getAttribute('aria-pressed') === 'true'; })
-      .map(function (c) { return c.dataset.scene; });
-    scenes.forEach(function (s) { s.el.classList.toggle('is-open', on.indexOf(s.key) !== -1); });
-    var n = on.length;
-    var first = n > 0 && !stage.classList.contains('has-result');
-    stage.classList.toggle('has-result', n > 0);
-    if (first) {
-      var r = summary.getBoundingClientRect();
-      if (r.bottom > window.innerHeight - 80) summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function deny() {
+    if (denied) return;
+    denied = true;
+    var s = scenes[idx];
+    s.el.classList.add('is-denied');
+    stage.classList.add('is-denied');
+    ledgerRows[idx].classList.add('is-denied');
+    ledgerRows[idx].classList.remove('is-now');
+    hold.hidden = true;
+    hint.hidden = true;
+    next.textContent = idx === scenes.length - 1 ? '這一天結束了' : '下一件';
+    next.hidden = false;
+    if (!reduce) {
+      stage.classList.remove('is-hit');
+      void stage.offsetWidth;
+      stage.classList.add('is-hit');
+      if (navigator.vibrate) navigator.vibrate([30, 40, 70]);
     }
-    summary.textContent = n ? '你勾了 ' + n + ' 件。在阿富汗，這 ' + n + ' 件事都被禁止或受限。' : '';
-    countEl.textContent = n;
-    resultSection.hidden = n === 0;
-    tally.textContent = '已勾 ' + n + ' ／ ' + scenes.length;
-    barText.textContent = '已勾 ' + n + ' 件';
-    syncBar(n);
-    if (n) { draw(); updateText(); }
+    setTimeout(function () {
+      var r = next.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 8) next.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, 450);
   }
 
-  function syncBar(n) {
-    bar.classList.toggle('is-on', n > 0 && !resultInView);
+  /* press and hold; a keyboard activation (click with no pointer) completes at once */
+  var t0 = 0, raf = 0, active = false;
+  function frame() {
+    if (!active) return;
+    var p = Math.min(1, (performance.now() - t0) / HOLD);
+    holdFill.style.transform = 'scaleX(' + p + ')';
+    if (p >= 1) { active = false; hold.classList.remove('is-holding'); deny(); return; }
+    raf = requestAnimationFrame(frame);
   }
-
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      resultInView = entries[0].isIntersecting;
-      syncBar(selected().length);
-    }).observe(resultSection);
+  hold.addEventListener('pointerdown', function (e) {
+    if (denied || e.button > 0) return;
+    try { hold.setPointerCapture(e.pointerId); } catch (x) {}
+    active = true;
+    t0 = performance.now();
+    hold.classList.add('is-holding');
+    raf = requestAnimationFrame(frame);
+  });
+  function release() {
+    if (!active) return;
+    var short = performance.now() - t0 < 220;
+    active = false;
+    cancelAnimationFrame(raf);
+    hold.classList.remove('is-holding');
+    holdFill.style.transform = '';
+    hint.textContent = short ? '要按住不放' : '再按久一點';
+    hint.classList.remove('is-nudge');
+    void hint.offsetWidth;
+    hint.classList.add('is-nudge');
   }
+  hold.addEventListener('pointerup', release);
+  hold.addEventListener('pointercancel', release);
+  hold.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  hold.addEventListener('click', function (e) { if (e.detail === 0) deny(); });
 
-  function caption() {
-    var n = selected().length;
-    return '我今天會做的 ' + n + ' 件事，在阿富汗她們做不到。 ' + baseUrl() + '?c=' + n;
-  }
+  next.addEventListener('click', function () {
+    if (idx < scenes.length - 1) show(idx + 1); else finish();
+  });
 
-  function updateText() {
-    var list = selected().map(function (s) { return s.label + '：' + s.verdict; }).join('、');
-    var alt = '圖片內容：我今天會做的 ' + selected().length + ' 件事，在阿富汗她們做不到。清單：' + list + '。你的一天呢？';
+  function finish() {
+    finished = true;
+    scenes.forEach(function (s) { s.el.classList.remove('is-current'); });
+    controls.hidden = true;
+    endEl.hidden = false;
+    bg.style.backgroundImage = 'url(img/library.jpg)';
+    bg.classList.add('is-on');
+    cap.textContent = '喀布爾大學中央圖書館，2008 年。照片早於現行禁令';
+    ledgerRows.forEach(function (r) { r.classList.remove('is-now'); r.classList.add('is-denied'); });
+    resultSection.hidden = false;
+    var list = scenes.map(function (s) { return s.label + '：' + s.verdict; }).join('、');
+    var alt = '圖片內容：我可以忍受黑暗，如果我不曾見過太陽。我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們做不到。清單：' + list + '。你的一天呢？';
     canvas.setAttribute('aria-label', alt);
     altText.textContent = alt;
+    draw();
+    endEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  }
+
+  document.getElementById('again').addEventListener('click', function () {
+    finished = false;
+    endEl.hidden = true;
+    controls.hidden = false;
+    resultSection.hidden = true;
+    show(0);
+    play.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  function caption() {
+    return '我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們被禁止或大多做不到。按住不放，去做一次看看：' + baseUrl();
   }
 
   function wrap(ctx, text, x, y, maxWidth, lineHeight) {
@@ -128,46 +216,45 @@
     var ctx = canvas.getContext('2d');
     var pad = 96;
     var paper = token('--color-paper'), ink = token('--color-ink');
-    var accent = token('--color-accent'), muted = token('--color-muted'), gold = token('--color-rule-strong');
+    var accent = token('--color-accent'), muted = token('--color-muted'), rule = token('--color-rule-strong');
     var display = token('--font-display'), body = token('--font-body');
-    var items = selected();
-    var n = items.length;
+    var n = scenes.length;
+    var square = fmt === 'square', tall = fmt === 'tall';
 
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, W, H);
 
-    var square = fmt === 'square';
-    var topY = fmt === 'tall' ? 220 : 120;
+    var topY = tall ? 200 : 110;
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = muted;
     ctx.font = '500 30px ' + body;
+    ctx.textAlign = 'left';
     ctx.fillText('她們的一天', pad, topY);
+    ctx.textAlign = 'right';
+    ctx.font = '400 28px ' + body;
+    ctx.fillText(today(), W - pad, topY);
+    ctx.textAlign = 'left';
 
-    var numSize = square ? 220 : 300;
-    var numY = topY + (square ? 200 : 300);
-    ctx.fillStyle = accent;
-    ctx.font = '500 ' + numSize + 'px ' + display;
-    ctx.fillText(String(n), pad, numY);
-    var numW = ctx.measureText(String(n)).width;
+    var fs0 = square ? 62 : 80, lh = square ? 84 : 112;
+    var y = topY + (square ? 120 : (tall ? 190 : 150));
     ctx.fillStyle = ink;
-    ctx.font = '500 ' + (square ? 80 : 110) + 'px ' + display;
-    ctx.fillText('件', pad + numW + 16, numY);
+    ctx.font = '500 ' + fs0 + 'px ' + display;
+    SLOGAN.forEach(function (line, i) { ctx.fillText(line, pad, y + lh * i); });
+    y += lh * 2 - 20;
 
-    ctx.fillStyle = ink;
-    ctx.font = '500 ' + (square ? 52 : 64) + 'px ' + display;
-    var hy = numY + (square ? 80 : 110), lh = square ? 66 : 80;
-    ctx.fillText('我今天會做的事，', pad, hy);
-    ctx.fillText('在阿富汗，她們做不到。', pad, hy + lh);
-    var y = hy + lh * 2;
+    ctx.fillStyle = rule;
+    ctx.fillRect(pad, y, W - pad * 2, 3);
+    y += 56;
 
-    ctx.fillStyle = gold;
-    ctx.fillRect(pad, y - 20, W - pad * 2, 3);
-    y += 36;
+    ctx.fillStyle = muted;
+    ctx.font = '400 30px ' + body;
+    ctx.fillText('我今天會做的 ' + n + ' 件事，在阿富汗：', pad, y);
+    y += square ? 24 : 36;
 
-    var footerH = square ? 150 : 230;
-    var rowH = Math.min(square ? 62 : (fmt === 'tall' ? 120 : 84), Math.floor((H - footerH - y) / Math.max(n, 1)));
-    var fs = Math.min(fmt === 'tall' ? 54 : 46, Math.floor(rowH * 0.58));
-    items.forEach(function (s) {
+    var footerH = square ? 160 : 240;
+    var rowH = Math.min(square ? 64 : (tall ? 124 : 92), Math.floor((H - footerH - y) / n));
+    var fs = Math.min(tall ? 54 : 46, Math.floor(rowH * 0.58));
+    scenes.forEach(function (s) {
       ctx.fillStyle = ink;
       ctx.font = '500 ' + fs + 'px ' + body;
       ctx.textAlign = 'left';
@@ -182,7 +269,7 @@
 
     ctx.fillStyle = ink;
     ctx.font = '500 ' + (square ? 40 : 52) + 'px ' + display;
-    ctx.fillText('你的一天呢？', pad, H - (square ? 96 : 150));
+    ctx.fillText('你的一天呢？按住 6 次試試', pad, H - (square ? 96 : 150));
     ctx.fillStyle = muted;
     ctx.font = '400 26px ' + body;
     ctx.fillText('資料來自聯合國文件', pad, H - (square ? 56 : 100));
@@ -216,7 +303,7 @@
     toBlob().then(function (blob) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'her-day-' + selected().length + '.png';
+      a.download = 'her-day-' + scenes.length + '.png';
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -242,42 +329,10 @@
     copyText(caption(), '文案已複製。');
   });
 
-  /* a friend's count, carried in the link */
-  var m = /[?&]c=(\d+)/.exec(location.search);
-  var friend = m ? parseInt(m[1], 10) : 0;
-  if (friend >= 1 && friend <= scenes.length) {
-    var ch = document.getElementById('challenge');
-    ch.textContent = '你的朋友今天會做的 ' + friend + ' 件事，在阿富汗她們做不到。你的一天呢？';
-    ch.hidden = false;
-  }
-
-  /* one scene a day, rotating; no streaks, no score */
-  var daily = document.getElementById('daily');
-  var slot = document.getElementById('daily-slot');
-  var local = new Date();
-  var dayNo = Math.floor((Date.now() - local.getTimezoneOffset() * 60000) / 86400000);
-  var today = scenes[dayNo % scenes.length];
-  var clone = today.el.cloneNode(true);
-  clone.removeAttribute('id');
-  clone.classList.add('is-open', 'scene--daily');
-  slot.appendChild(clone);
-  document.getElementById('daily-lead').textContent = '今天是第 ' + (dayNo % scenes.length + 1) + ' 件，共 ' + scenes.length + ' 件。明天換下一件。';
-  daily.hidden = false;
-  document.getElementById('daily-share').addEventListener('click', function () {
-    var text = '今天這一件：' + today.el.querySelector('.scene__q').textContent + today.verdict + ' ' + baseUrl();
-    if (navigator.share) {
-      navigator.share({ title: '她們的一天', text: text }).catch(function () {});
-    } else if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text);
-      document.getElementById('daily-share').textContent = '已複製';
-    }
-  });
-
-  render();
+  show(0);
 
   /* manifesto: the words fill from dim to full as the section scrolls through */
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var manifesto = document.getElementById('manifesto');
+    var manifesto = document.getElementById('manifesto');
   var chars = [];
   Array.prototype.forEach.call(manifesto.querySelectorAll('.t'), function (t) {
     var full = t.textContent;
@@ -336,6 +391,6 @@
   }
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { if (selected().length) draw(); });
+    document.fonts.ready.then(function () { if (finished) draw(); });
   }
 })();
