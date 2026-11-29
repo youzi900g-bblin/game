@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>她們的一天｜今天，你想做什麼？</title>
-<meta name="description" content="選一件事，看看在阿富汗，她們能不能做。每一項都附聯合國文件來源。">
+<title>她們的一天｜今天，你做了幾件事？</title>
+<meta name="description" content="勾出你今天會做的事，看看有幾件，是有些人不能做的。每一項都附聯合國文件來源。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="她們的一天：今天，你想做什麼？">
-<meta property="og:description" content="選一件事，看看在阿富汗，她們能不能做。">
+<meta property="og:title" content="今天，你做了幾件事？">
+<meta property="og:description" content="勾出你今天會做的事，看看有幾件，是有些人不能做的。">
 <meta property="og:image" content="og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,6 +22,7 @@
   <div class="container top__row">
     <a class="top__mark" href="#top">她們的一天</a>
     <nav aria-label="頁內導覽" class="top__nav">
+      <a href="#daily">今日一件事</a>
       <a href="#timeline">時間軸</a>
       <a href="#rights">為什麼是現在</a>
       <a href="#sources">資料來源</a>
@@ -31,67 +32,98 @@
 
 <main id="top">
 
+<p class="challenge container" id="challenge" hidden></p>
+
 <section class="hero container" aria-labelledby="hero-title">
   <div class="hero__text">
-    <h1 id="hero-title">今天，你想做什麼？</h1>
-    <p class="lead">選一件事，看看在阿富汗，她們能不能做。</p>
-    <div class="wants" role="group" aria-label="選擇你今天想做的事">
-      <a class="want" href="#scene-school" data-scene="school">我想上學</a>
-      <a class="want" href="#scene-work" data-scene="work">我想工作</a>
-      <a class="want" href="#scene-out" data-scene="out">我想出門</a>
-      <a class="want" href="#scene-voice" data-scene="voice">我想說話</a>
-    </div>
+    <h1 id="hero-title">今天，<br>你做了幾件事？</h1>
+    <p class="lead">勾出你今天會做的事。</p>
+    <div class="wants" id="wants" role="group" aria-label="勾選你今天會做的事"></div>
   </div>
 
   <div class="well stage" id="stage" aria-live="polite">
     <p class="stage__idle" id="idle">選一件事。</p>
+    <p class="summary" id="summary"></p>
 
-    <article class="scene" id="scene-school" data-scene="school">
-      <p class="small">你想去上學。</p>
+    <article class="scene" id="scene-school" data-scene="school" data-label="去學校上課">
+      <p class="small">你想去學校上課。</p>
       <p class="verdict">不行。</p>
-      <p class="reason">自 2021 年 9 月起，女孩被禁止就讀六年級以上的學校；女性自 2022 年 12 月起不能上大學。</p>
-      <p class="reason">聯合國兒童基金會（UNICEF）統計，超過 260 萬名女孩因此失去中學教育。聯合國教科文組織（UNESCO）的估計為 240 萬。</p>
-      <p class="small src"><a href="https://www.unicef.org/press-releases/more-26-million-girls-afghanistan-have-been-denied-secondary-education-2021">UNICEF，2026 年 8 月 14 日</a>　<a href="https://www.pbs.org/newshour/world/2-4-million-afghan-girls-shut-out-of-secondary-school-during-5-years-of-taliban-rule-un-says">PBS 引述 UNESCO，2026 年 8 月 11 日</a></p>
+      <p class="reason">在阿富汗，自 2021 年 9 月起，女孩被禁止就讀六年級以上；女性自 2022 年 12 月起不能上大學。</p>
+      <p class="reason">聯合國兒童基金會統計，超過 260 萬名女孩因此失去中學教育；聯合國教科文組織的估計為 240 萬。</p>
+      <p class="small src"><a href="https://www.unicef.org/press-releases/more-26-million-girls-afghanistan-have-been-denied-secondary-education-2021">聯合國兒童基金會，2026 年 8 月 14 日</a><a href="https://www.pbs.org/newshour/world/2-4-million-afghan-girls-shut-out-of-secondary-school-during-5-years-of-taliban-rule-un-says">PBS 引述教科文組織，2026 年 8 月 11 日</a></p>
     </article>
 
-    <article class="scene" id="scene-work" data-scene="work">
-      <p class="small">你想去工作。</p>
-      <p class="verdict">不行。</p>
+    <article class="scene" id="scene-work" data-scene="work" data-label="上班">
+      <p class="small">你想去上班。</p>
+      <p class="verdict">大多不行。</p>
+      <p class="reason">當局禁止女性在公務體系、國內外非政府組織與美容院等原本提供就業的領域工作。女性勞動參與率 24%，男性 89%。</p>
       <p class="reason">年輕女性中有 78% 沒有就學、就業或職訓，約為男性的 4 倍。</p>
-      <p class="reason">勞動參與率，女性 24%，男性 89%。</p>
-      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/press-release/2025/06/nearly-eight-out-of-10-young-afghan-women-are-excluded-from-education-jobs-and-training">UN Women，2025 年 6 月 17 日</a></p>
+      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/press-release/2025/08/afghanistan-ten-facts-about-the-worlds-most-severe-womens-rights-crisis">聯合國婦女署，2025 年 8 月 14 日</a><a href="https://www.unwomen.org/en/news-stories/press-release/2025/06/nearly-eight-out-of-10-young-afghan-women-are-excluded-from-education-jobs-and-training">聯合國婦女署，2025 年 6 月 17 日</a></p>
     </article>
 
-    <article class="scene" id="scene-out" data-scene="out">
-      <p class="small">你想自己出門。</p>
+    <article class="scene" id="scene-transit" data-scene="transit" data-label="自己搭公車">
+      <p class="small">你想自己搭大眾運輸。</p>
       <p class="verdict">不行。</p>
-      <p class="reason">法律禁止女性獨自搭乘大眾運輸，也不能看與自己沒有血緣或婚姻關係的男性。公園、健身房與運動俱樂部對女性關閉。</p>
+      <p class="reason">2024 年的〈勸善懲惡法〉禁止女性獨自搭乘大眾運輸，也不能看與自己沒有血緣或婚姻關係的男性。</p>
       <p class="reason">64% 的女性表示獨自出門覺得不安全，男性是 2%。</p>
-      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">UN Women，2024 年 8 月 28 日</a>　<a href="https://www.unwomen.org/en/news-stories/press-release/2025/08/afghanistan-ten-facts-about-the-worlds-most-severe-womens-rights-crisis">UN Women，2025 年 8 月 14 日</a></p>
+      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">聯合國婦女署，2024 年 8 月 28 日</a></p>
     </article>
 
-    <article class="scene" id="scene-voice" data-scene="voice">
+    <article class="scene" id="scene-park" data-scene="park" data-label="去公園或健身房">
+      <p class="small">你想去公園或健身房。</p>
+      <p class="verdict">不行。</p>
+      <p class="reason">女性被禁止進入公園、健身房與運動俱樂部等公共空間。</p>
+      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/press-release/2025/08/afghanistan-ten-facts-about-the-worlds-most-severe-womens-rights-crisis">聯合國婦女署，2025 年 8 月 14 日</a></p>
+    </article>
+
+    <article class="scene" id="scene-face" data-scene="face" data-label="不遮臉出門">
+      <p class="small">你想不遮臉出門。</p>
+      <p class="verdict">不行。</p>
+      <p class="reason">〈勸善懲惡法〉要求女性在公共場合遮蓋全身與臉。當局於 2024 年 8 月 21 日宣布批准。</p>
+      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">聯合國婦女署，2024 年 8 月 28 日</a><a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">聯合國阿富汗援助團報告，2025 年 4 月</a></p>
+    </article>
+
+    <article class="scene" id="scene-voice" data-scene="voice" data-label="在外面開口說話">
       <p class="small">你想在外面開口說話。</p>
       <p class="verdict">不行。</p>
-      <p class="reason">2024 年 8 月 21 日，當局宣布批准〈勸善懲惡法〉：女性須遮蓋全身與臉，並被禁止在公共場合發聲。</p>
-      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">UN Women，2024 年 8 月 28 日</a>　<a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">UNAMA 報告，2025 年 4 月</a></p>
+      <p class="reason">同一部法律禁止女性在公共場合發聲。</p>
+      <p class="small src"><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">聯合國婦女署，2024 年 8 月 28 日</a><a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">聯合國阿富汗援助團報告，2025 年 4 月</a></p>
     </article>
   </div>
 </section>
 
 <section class="result container" id="result" hidden aria-labelledby="result-title">
   <div class="result__text">
-    <h2 id="result-title">你今天被擋下 <span class="num" id="count">0</span> 次</h2>
-    <p class="lead">對她們來說，這是每一天。把它傳給一個平常不關心這件事的人。</p>
+    <h2 id="result-title">你今天會做的 <span class="num" id="count">0</span> 件事，她們做不到</h2>
+    <p class="lead">把它傳給一個平常不關心這件事的人，問他：你的一天呢？</p>
+    <div class="formats" role="radiogroup" aria-label="圖片尺寸">
+      <button class="fmt" type="button" role="radio" aria-checked="false" data-fmt="tall">直式 9:16</button>
+      <button class="fmt" type="button" role="radio" aria-checked="true" data-fmt="four">4:5</button>
+      <button class="fmt" type="button" role="radio" aria-checked="false" data-fmt="square">方形 1:1</button>
+    </div>
     <div class="actions">
       <button class="btn" type="button" id="download">下載圖片</button>
       <button class="btn btn--secondary" type="button" id="share">分享</button>
+      <button class="btn btn--secondary" type="button" id="copy">複製文案</button>
     </div>
     <p class="small" id="share-note" role="status"></p>
+    <details class="alt">
+      <summary>圖片替代文字</summary>
+      <p id="alt-text"></p>
+    </details>
   </div>
   <figure class="result__card">
-    <canvas id="card" width="1080" height="1350" aria-label="可分享的結果圖片，內容為你今天在阿富汗被擋下的事項"></canvas>
+    <canvas id="card" width="1080" height="1350" role="img" aria-label="可分享的結果圖片"></canvas>
   </figure>
+</section>
+
+<section class="daily container" id="daily" hidden aria-labelledby="daily-title">
+  <h2 id="daily-title">今日一件事</h2>
+  <p class="lead" id="daily-lead"></p>
+  <div class="well daily__well" id="daily-slot"></div>
+  <div class="actions">
+    <button class="btn btn--secondary" type="button" id="daily-share">傳給朋友</button>
+  </div>
 </section>
 
 <section class="band band--ink" id="timeline" aria-labelledby="timeline-title">
@@ -116,27 +148,29 @@
     <p>這不是說台灣會變成那樣。是說權利需要有人使用，也需要有人看著。</p>
   </div>
   <div class="well todo">
-    <h3>你可以做的三件小事</h3>
+    <h3>你可以做的四件小事</h3>
     <ol class="steps">
-      <li>把你的結果圖傳給一個沒在關心這件事的人。</li>
+      <li>把你的結果圖傳給一個沒在關心這件事的人，問他：你的一天呢？</li>
       <li>下次選舉前，花十分鐘讀一次候選人的政見。</li>
       <li>讀一次<a href="https://www.unwomen.org/en/digital-library/publications/2025/08/gender-alert-four-years-of-taliban-rule-afghan-women-resist-as-restrictions-tighten">聯合國原始報告</a>，不只看轉述。</li>
+      <li>想直接支持，可看<a href="https://donate.unwomen.org/en/help-women-in-afghanistan">聯合國婦女署的阿富汗專頁</a>。該頁說明捐款用於婦女署在阿富汗的工作，是否捐款由你決定。</li>
     </ol>
   </div>
 </section>
 
 <section class="sources container" id="sources" aria-labelledby="sources-title">
   <h2 id="sources-title">資料來源</h2>
-  <p>數字以原文為準。UNESCO 與 UNICEF 對失學女孩的估計不同，本站兩者並列。</p>
+  <p>數字以原文為準。頁面上的「不行」指當局頒布的規定。聯合國教科文組織與聯合國兒童基金會對失學女孩的估計不同，本站兩者並列。</p>
   <ul class="list">
-    <li><a href="https://www.unicef.org/press-releases/more-26-million-girls-afghanistan-have-been-denied-secondary-education-2021">UNICEF：超過 260 萬名阿富汗女孩自 2021 年起被剝奪中學教育</a>，2026 年 8 月 14 日</li>
-    <li><a href="https://www.pbs.org/newshour/world/2-4-million-afghan-girls-shut-out-of-secondary-school-during-5-years-of-taliban-rule-un-says">PBS NewsHour（美聯社）：UNESCO 估計 240 萬名女孩被擋在中學之外</a>，2026 年 8 月 11 日</li>
-    <li><a href="https://www.unwomen.org/en/news-stories/press-release/2025/06/nearly-eight-out-of-10-young-afghan-women-are-excluded-from-education-jobs-and-training">UN Women：近八成年輕阿富汗女性被排除在教育、就業與職訓之外</a>，2025 年 6 月 17 日</li>
-    <li><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">UN Women：對新的阿富汗道德法深表關切</a>，2024 年 8 月 28 日</li>
-    <li><a href="https://www.unwomen.org/en/news-stories/press-release/2025/08/afghanistan-ten-facts-about-the-worlds-most-severe-womens-rights-crisis">UN Women：世界上最嚴重的女性權利危機十項事實</a>，2025 年 8 月 14 日</li>
-    <li><a href="https://www.unwomen.org/en/digital-library/publications/2025/08/gender-alert-four-years-of-taliban-rule-afghan-women-resist-as-restrictions-tighten">UN Women 性別警示：塔利班統治四年</a>，2025 年 8 月</li>
-    <li><a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">UNAMA：〈勸善懲惡法〉執行報告</a>，2025 年 4 月</li>
+    <li><a href="https://www.unicef.org/press-releases/more-26-million-girls-afghanistan-have-been-denied-secondary-education-2021">聯合國兒童基金會：超過 260 萬名阿富汗女孩自 2021 年起被剝奪中學教育</a>，2026 年 8 月 14 日</li>
+    <li><a href="https://www.pbs.org/newshour/world/2-4-million-afghan-girls-shut-out-of-secondary-school-during-5-years-of-taliban-rule-un-says">PBS NewsHour（美聯社）：教科文組織估計 240 萬名女孩被擋在中學之外</a>，2026 年 8 月 11 日</li>
+    <li><a href="https://www.unwomen.org/en/news-stories/press-release/2025/06/nearly-eight-out-of-10-young-afghan-women-are-excluded-from-education-jobs-and-training">聯合國婦女署：近八成年輕阿富汗女性被排除在教育、就業與職訓之外</a>，2025 年 6 月 17 日</li>
+    <li><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">聯合國婦女署：對新的阿富汗道德法深表關切</a>，2024 年 8 月 28 日</li>
+    <li><a href="https://www.unwomen.org/en/news-stories/press-release/2025/08/afghanistan-ten-facts-about-the-worlds-most-severe-womens-rights-crisis">聯合國婦女署：世界上最嚴重的女性權利危機十項事實</a>，2025 年 8 月 14 日</li>
+    <li><a href="https://www.unwomen.org/en/digital-library/publications/2025/08/gender-alert-four-years-of-taliban-rule-afghan-women-resist-as-restrictions-tighten">聯合國婦女署性別警示：塔利班統治四年</a>，2025 年 8 月</li>
+    <li><a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">聯合國阿富汗援助團：〈勸善懲惡法〉執行報告</a>，2025 年 4 月</li>
     <li><a href="https://www.cna.com.tw/news/aipl/202401140007.aspx">中央社：賴蕭配當選，國會席次三黨不過半（投票率 71.86%）</a>，2024 年 1 月 14 日</li>
+    <li><a href="https://donate.unwomen.org/en/help-women-in-afghanistan">聯合國婦女署：幫助阿富汗婦女與女孩（捐款頁）</a></li>
   </ul>
 </section>
 
