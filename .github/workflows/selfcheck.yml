@@ -46,6 +46,7 @@ jobs:
           mkdir -p _site/afghan-day
           cp -r stock/game/. _site/
           cp afghan-day/index.html afghan-day/style.css afghan-day/tokens.css afghan-day/base.css afghan-day/app.js afghan-day/og.png _site/afghan-day/
+          cp -r afghan-day/img _site/afghan-day/img
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
