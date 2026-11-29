@@ -66,7 +66,12 @@
       .map(function (c) { return c.dataset.scene; });
     scenes.forEach(function (s) { s.el.classList.toggle('is-open', on.indexOf(s.key) !== -1); });
     var n = on.length;
+    var first = n > 0 && !stage.classList.contains('has-result');
     stage.classList.toggle('has-result', n > 0);
+    if (first) {
+      var r = summary.getBoundingClientRect();
+      if (r.bottom > window.innerHeight - 80) summary.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     summary.textContent = n ? '你勾了 ' + n + ' 件。在阿富汗，這 ' + n + ' 件事都被禁止或受限。' : '';
     countEl.textContent = n;
     resultSection.hidden = n === 0;
@@ -123,35 +128,33 @@
     var ctx = canvas.getContext('2d');
     var pad = 96;
     var paper = token('--color-paper'), ink = token('--color-ink');
-    var accent = token('--color-accent'), muted = token('--color-muted'), gold = token('--color-gold');
+    var accent = token('--color-accent'), muted = token('--color-muted'), gold = token('--color-rule-strong');
     var display = token('--font-display'), body = token('--font-body');
     var items = selected();
     var n = items.length;
 
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = ink;
-    ctx.fillRect(0, 0, W, 16);
 
     var square = fmt === 'square';
     var topY = fmt === 'tall' ? 220 : 120;
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = muted;
-    ctx.font = '600 34px ' + body;
+    ctx.font = '500 30px ' + body;
     ctx.fillText('她們的一天', pad, topY);
 
     var numSize = square ? 220 : 300;
     var numY = topY + (square ? 200 : 300);
     ctx.fillStyle = accent;
-    ctx.font = '700 ' + numSize + 'px ' + display;
+    ctx.font = '500 ' + numSize + 'px ' + display;
     ctx.fillText(String(n), pad, numY);
     var numW = ctx.measureText(String(n)).width;
     ctx.fillStyle = ink;
-    ctx.font = '700 ' + (square ? 80 : 110) + 'px ' + display;
+    ctx.font = '500 ' + (square ? 80 : 110) + 'px ' + display;
     ctx.fillText('件', pad + numW + 16, numY);
 
     ctx.fillStyle = ink;
-    ctx.font = '700 ' + (square ? 52 : 64) + 'px ' + display;
+    ctx.font = '500 ' + (square ? 52 : 64) + 'px ' + display;
     var hy = numY + (square ? 80 : 110), lh = square ? 66 : 80;
     ctx.fillText('我今天會做的事，', pad, hy);
     ctx.fillText('在阿富汗，她們做不到。', pad, hy + lh);
@@ -170,7 +173,7 @@
       ctx.textAlign = 'left';
       ctx.fillText(s.label, pad, y + fs);
       ctx.fillStyle = accent;
-      ctx.font = '700 ' + fs + 'px ' + display;
+      ctx.font = '500 ' + fs + 'px ' + display;
       ctx.textAlign = 'right';
       ctx.fillText(s.verdict, W - pad, y + fs);
       ctx.textAlign = 'left';
@@ -178,7 +181,7 @@
     });
 
     ctx.fillStyle = ink;
-    ctx.font = '700 ' + (square ? 40 : 52) + 'px ' + display;
+    ctx.font = '500 ' + (square ? 40 : 52) + 'px ' + display;
     ctx.fillText('你的一天呢？', pad, H - (square ? 96 : 150));
     ctx.fillStyle = muted;
     ctx.font = '400 26px ' + body;
@@ -261,7 +264,7 @@
   document.getElementById('daily-lead').textContent = '今天是第 ' + (dayNo % scenes.length + 1) + ' 件，共 ' + scenes.length + ' 件。明天換下一件。';
   daily.hidden = false;
   document.getElementById('daily-share').addEventListener('click', function () {
-    var text = '今天這一件：' + today.el.querySelector('.small').textContent + today.verdict + ' ' + baseUrl();
+    var text = '今天這一件：' + today.el.querySelector('.scene__q').textContent + today.verdict + ' ' + baseUrl();
     if (navigator.share) {
       navigator.share({ title: '她們的一天', text: text }).catch(function () {});
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -271,6 +274,66 @@
   });
 
   render();
+
+  /* manifesto: the words fill from dim to full as the section scrolls through */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var manifesto = document.getElementById('manifesto');
+  var chars = [];
+  Array.prototype.forEach.call(manifesto.querySelectorAll('.t'), function (t) {
+    var full = t.textContent;
+    t.textContent = '';
+    var sr = document.createElement('span');
+    sr.className = 'visually-hidden';
+    sr.textContent = full;
+    var vis = document.createElement('span');
+    vis.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(full, function (ch) {
+      var s = document.createElement('span');
+      s.className = 'mc';
+      s.textContent = ch;
+      vis.appendChild(s);
+      chars.push(s);
+    });
+    t.appendChild(sr);
+    t.appendChild(vis);
+  });
+
+  function fill() {
+    var r = manifesto.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var start = vh * 0.85;
+    var p = (start - r.top) / (r.height + start - vh * 0.4);
+    p = Math.max(0, Math.min(1, p));
+    var cut = p * (chars.length + 4);
+    chars.forEach(function (c, i) {
+      c.classList.toggle('on', i < cut - 4);
+      c.classList.toggle('mid', i >= cut - 4 && i < cut);
+    });
+  }
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { fill(); ticking = false; });
+  }
+  if (!reduce) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    fill();
+  } else {
+    chars.forEach(function (c) { c.classList.add('on'); });
+  }
+
+  /* timeline: each row lights as it enters */
+  var rows = document.querySelectorAll('.rows li');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    rows.forEach(function (r) { io.observe(r); });
+  } else {
+    rows.forEach(function (r) { r.classList.add('in'); });
+  }
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { if (selected().length) draw(); });
