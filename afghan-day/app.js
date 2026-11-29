@@ -390,6 +390,66 @@
     rows.forEach(function (r) { r.classList.add('in'); });
   }
 
+  /* manifesto: the words fill from dim to full as the section scrolls through */
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var manifesto = document.getElementById('manifesto');
+  var chars = [];
+  Array.prototype.forEach.call(manifesto.querySelectorAll('.t'), function (t) {
+    var full = t.textContent;
+    t.textContent = '';
+    var sr = document.createElement('span');
+    sr.className = 'visually-hidden';
+    sr.textContent = full;
+    var vis = document.createElement('span');
+    vis.setAttribute('aria-hidden', 'true');
+    Array.prototype.forEach.call(full, function (ch) {
+      var s = document.createElement('span');
+      s.className = 'mc';
+      s.textContent = ch;
+      vis.appendChild(s);
+      chars.push(s);
+    });
+    t.appendChild(sr);
+    t.appendChild(vis);
+  });
+
+  function fill() {
+    var r = manifesto.getBoundingClientRect();
+    var vh = window.innerHeight;
+    var start = vh * 0.85;
+    var p = (start - r.top) / (r.height + start - vh * 0.4);
+    p = Math.max(0, Math.min(1, p));
+    var cut = p * (chars.length + 4);
+    chars.forEach(function (c, i) {
+      c.classList.toggle('on', i < cut - 4);
+      c.classList.toggle('mid', i >= cut - 4 && i < cut);
+    });
+  }
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { fill(); ticking = false; });
+  }
+  if (!reduce) {
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    fill();
+  } else {
+    chars.forEach(function (c) { c.classList.add('on'); });
+  }
+
+  /* timeline: each row lights as it enters */
+  var rows = document.querySelectorAll('.rows li');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -12% 0px' });
+    rows.forEach(function (r) { io.observe(r); });
+  } else {
+    rows.forEach(function (r) { r.classList.add('in'); });
+  }
+
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { if (finished) draw(); });
   }
