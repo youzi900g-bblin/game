@@ -40,8 +40,14 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      # 遊戲維持在網站根目錄，「她們的一天」放在 /afghan-day/，兩個網站並存
+      - name: 組裝要發布的網站
+        run: |
+          mkdir -p _site/afghan-day
+          cp -r stock/game/. _site/
+          cp afghan-day/index.html afghan-day/style.css afghan-day/tokens.css afghan-day/base.css afghan-day/app.js afghan-day/og.png _site/afghan-day/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: stock/game
+          path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
