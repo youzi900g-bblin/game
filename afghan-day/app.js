@@ -290,7 +290,7 @@
     ctx.fillText('你的一天呢？按住 6 次試試', pad, H - (square ? 96 : 150));
     ctx.fillStyle = muted;
     ctx.font = '400 26px ' + body;
-    ctx.fillText('資料來自聯合國文件', pad, H - (square ? 56 : 100));
+    ctx.fillText('資料來自聯合國等公開文件', pad, H - (square ? 56 : 100));
     var host = location.host ? location.host + location.pathname : '';
     if (host) ctx.fillText(host, pad, H - (square ? 22 : 60));
   }
