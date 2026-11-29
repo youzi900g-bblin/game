@@ -183,7 +183,7 @@
     controls.hidden = true;
     endEl.hidden = false;
     setBg('img/library.jpg');
-    cap.textContent = '喀布爾大學中央圖書館，2008 年。照片早於現行禁令';
+    cap.textContent = '喀布爾大學中央圖書館，2008 年。';
     ledgerRows.forEach(function (r) { r.classList.remove('is-now'); r.classList.add('is-denied'); });
     resultSection.hidden = false;
     var list = scenes.map(function (s) { return s.label + '：' + s.verdict; }).join('、');
