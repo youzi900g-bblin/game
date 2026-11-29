@@ -7,6 +7,10 @@
   var note = document.getElementById('share-note');
   var altText = document.getElementById('alt-text');
   var canvas = document.getElementById('card');
+  var tally = document.getElementById('tally');
+  var bar = document.getElementById('sharebar');
+  var barText = document.getElementById('sharebar-text');
+  var resultInView = false;
   var formats = { tall: [1080, 1920], four: [1080, 1350], square: [1080, 1080] };
   var fmt = 'four';
 
@@ -35,7 +39,14 @@
     b.className = 'want';
     b.setAttribute('aria-pressed', 'false');
     b.dataset.scene = s.key;
-    b.textContent = s.label;
+    var lab = document.createElement('span');
+    lab.className = 'want__label';
+    lab.textContent = s.label;
+    var box = document.createElement('span');
+    box.className = 'want__box';
+    box.setAttribute('aria-hidden', 'true');
+    b.appendChild(lab);
+    b.appendChild(box);
     b.addEventListener('click', function () {
       b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
       render();
@@ -59,7 +70,21 @@
     summary.textContent = n ? '你勾了 ' + n + ' 件。在阿富汗，這 ' + n + ' 件事都被禁止或受限。' : '';
     countEl.textContent = n;
     resultSection.hidden = n === 0;
+    tally.textContent = '已勾 ' + n + ' ／ ' + scenes.length;
+    barText.textContent = '已勾 ' + n + ' 件';
+    syncBar(n);
     if (n) { draw(); updateText(); }
+  }
+
+  function syncBar(n) {
+    bar.classList.toggle('is-on', n > 0 && !resultInView);
+  }
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      resultInView = entries[0].isIntersecting;
+      syncBar(selected().length);
+    }).observe(resultSection);
   }
 
   function caption() {
@@ -244,6 +269,8 @@
       document.getElementById('daily-share').textContent = '已複製';
     }
   });
+
+  render();
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { if (selected().length) draw(); });

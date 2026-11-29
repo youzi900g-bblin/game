@@ -40,11 +40,11 @@
     <h1 id="hero-title">今天，<br>你做了幾件事？</h1>
     <p class="lead">勾出你今天會做的事。</p>
     <div class="wants" id="wants" role="group" aria-label="勾選你今天會做的事"></div>
-  </div>
+    <p class="small tally" id="tally"></p>
 
-  <div class="well stage" id="stage" aria-live="polite">
-    <p class="stage__idle" id="idle">選一件事。</p>
-    <p class="summary" id="summary"></p>
+    <div class="well stage" id="stage" aria-live="polite">
+      <p class="summary" id="summary"></p>
+      <a class="stage__cta" href="#result">做成分享圖</a>
 
     <article class="scene" id="scene-school" data-scene="school" data-label="去學校上課">
       <p class="small">你想去學校上課。</p>
@@ -90,7 +90,13 @@
       <p class="reason">同一部法律禁止女性在公共場合發聲。</p>
       <p class="small src"><a href="https://www.unwomen.org/en/news-stories/statement/2024/08/un-women-deeply-concerned-by-new-afghanistan-morality-law">聯合國婦女署，2024 年 8 月 28 日</a><a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">聯合國阿富汗援助團報告，2025 年 4 月</a></p>
     </article>
+    </div>
   </div>
+
+  <figure class="hero__photo photo">
+    <img src="img/classroom.jpg" width="1000" height="1250" alt="一間空教室：窗邊有一張課桌椅，桌面上放著一本紅色練習簿，窗外是空曠的田野。" fetchpriority="high">
+    <figcaption class="small">2014 年，帕爾萬省一所學校的空教室。照片早於現行禁令。</figcaption>
+  </figure>
 </section>
 
 <section class="result container" id="result" hidden aria-labelledby="result-title">
@@ -127,7 +133,17 @@
   </div>
 </section>
 
-<section class="band band--ink" id="timeline" aria-labelledby="timeline-title">
+<section class="photoband container" aria-label="喀布爾大學中央圖書館">
+  <figure class="photo photoband__fig">
+    <img src="img/library.jpg" width="1600" height="900" loading="lazy" alt="喀布爾大學中央圖書館：一排排書架前，擺著空著的木桌與椅子，桌上有花。">
+    <figcaption class="photoband__cap">
+      <p class="photoband__head">2022 年 12 月起，女性被禁止就讀大學。</p>
+      <p class="small">喀布爾大學中央圖書館，2008 年。照片早於現行禁令，已裁切。</p>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="band band--cream" id="timeline" aria-labelledby="timeline-title">
   <div class="container">
     <h2 id="timeline-title">不是一夜之間</h2>
     <ol class="rows">
@@ -177,9 +193,12 @@
 
 </main>
 
+<div class="sharebar" id="sharebar"><span id="sharebar-text"></span><a class="btn" href="#result">做成分享圖</a></div>
+
 <footer class="foot">
-  <div class="container">
+  <div class="container foot__grid">
     <p class="small">本站內容整理自上列公開文件，不代表任何組織。</p>
+    <p class="small">照片：教室（2014 年 4 月 16 日，PFC Nikayla Shodeen，美國陸軍，<a href="https://commons.wikimedia.org/wiki/File:A_chair_is_placed_by_the_window_in_an_empty_classroom_at_a_school_near_Bagram_Airfield,_Parwan_province,_Afghanistan,_April_16,_2014_140416-A-IY570-142.jpg">公有領域，來源 Wikimedia Commons</a>，已裁切）。圖書館（2008 年 10 月 26 日，stepnout，<a href="https://commons.wikimedia.org/wiki/File:Kabul_University_Central_Library.jpg">Wikimedia Commons</a>，<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>，已裁切）。</p>
   </div>
 </footer>
 
