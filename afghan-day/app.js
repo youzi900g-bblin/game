@@ -20,6 +20,7 @@
   var canvas = document.getElementById('card');
   var formats = { tall: [1080, 1920], four: [1080, 1350], square: [1080, 1080] };
   var fmt = 'four';
+  var SLOGAN = ['我可以忍受黑暗，', '如果我不曾見過太陽。'];
 
   var scenes = Array.prototype.map.call(stage.querySelectorAll('.scene'), function (el) {
     return {
@@ -251,12 +252,8 @@
     ctx.fillText(today(), W - pad, topY);
     ctx.textAlign = 'left';
 
-    var numSize = square ? 220 : 300;
-    var numY = topY + (square ? 200 : 300);
-    ctx.fillStyle = accent;
-    ctx.font = '500 ' + numSize + 'px ' + display;
-    ctx.fillText(String(n), pad, numY);
-    var numW = ctx.measureText(String(n)).width;
+    var fs0 = square ? 62 : 80, lh = square ? 84 : 112;
+    var y = topY + (square ? 120 : (tall ? 190 : 150));
     ctx.fillStyle = ink;
     ctx.font = '500 ' + (square ? 80 : 110) + 'px ' + display;
     ctx.fillText('件', pad + numW + 16, numY);
