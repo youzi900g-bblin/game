@@ -5,16 +5,21 @@
   var stage = document.getElementById('stage');
   var ledger = document.getElementById('ledger');
   var controls = document.getElementById('controls');
-  var bg = document.getElementById('bg');
+  var bgA = document.getElementById('bg');
+  var bgB = bgA.cloneNode();
+  bgB.removeAttribute('id');
+  bgA.parentNode.insertBefore(bgB, bgA.nextSibling);
+  var bgTop = bgB;
   var cap = document.getElementById('cap');
   var endEl = document.getElementById('end');
   var resultSection = document.getElementById('result');
   var note = document.getElementById('share-note');
+  var endNote = document.getElementById('end-note');
+  function say(msg) { note.textContent = msg; endNote.textContent = msg; }
   var altText = document.getElementById('alt-text');
   var canvas = document.getElementById('card');
   var formats = { tall: [1080, 1920], four: [1080, 1350], square: [1080, 1080] };
   var fmt = 'four';
-  var SLOGAN = ['我可以忍受黑暗，', '如果我不曾見過太陽。'];
 
   var scenes = Array.prototype.map.call(stage.querySelectorAll('.scene'), function (el) {
     return {
@@ -76,6 +81,18 @@
   controls.appendChild(hint);
   controls.appendChild(next);
 
+  /* two layers swap so photos cross-fade and each restarts its slow zoom */
+  function setBg(url) {
+    var from = bgTop, to = bgTop === bgA ? bgB : bgA;
+    from.classList.remove('is-on');
+    if (!url) return;
+    to.style.backgroundImage = 'url(' + url + ')';
+    to.classList.remove('is-on');
+    void to.offsetWidth;
+    to.classList.add('is-on');
+    bgTop = to;
+  }
+
   function show(i) {
     idx = i;
     denied = false;
@@ -93,8 +110,7 @@
     hint.hidden = false;
     hint.textContent = '按住不放';
     next.hidden = true;
-    if (s.bg) { bg.style.backgroundImage = 'url(' + s.bg + ')'; bg.classList.add('is-on'); }
-    else bg.classList.remove('is-on');
+    setBg(s.bg);
     cap.textContent = s.cap;
     holdFill.style.transform = '';
   }
@@ -166,13 +182,12 @@
     scenes.forEach(function (s) { s.el.classList.remove('is-current'); });
     controls.hidden = true;
     endEl.hidden = false;
-    bg.style.backgroundImage = 'url(img/library.jpg)';
-    bg.classList.add('is-on');
+    setBg('img/library.jpg');
     cap.textContent = '喀布爾大學中央圖書館，2008 年。照片早於現行禁令';
     ledgerRows.forEach(function (r) { r.classList.remove('is-now'); r.classList.add('is-denied'); });
     resultSection.hidden = false;
     var list = scenes.map(function (s) { return s.label + '：' + s.verdict; }).join('、');
-    var alt = '圖片內容：我可以忍受黑暗，如果我不曾見過太陽。我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們做不到。清單：' + list + '。你的一天呢？';
+    var alt = '圖片內容：我今天會做的 ' + scenes.length + ' 件事，在阿富汗被禁止或受限。清單：' + list + '。你的一天呢？';
     canvas.setAttribute('aria-label', alt);
     altText.textContent = alt;
     draw();
@@ -184,12 +199,13 @@
     endEl.hidden = true;
     controls.hidden = false;
     resultSection.hidden = true;
-    show(0);
+    if (/[?&]from=share/.test(location.search)) document.getElementById('from').hidden = false;
+  show(0);
     play.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
 
   function caption() {
-    return '我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們被禁止或大多做不到。按住不放，去做一次看看：' + baseUrl();
+    return '我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們被禁止或大多做不到。按住不放，去做一次看看：' + baseUrl() + '?from=share';
   }
 
   function wrap(ctx, text, x, y, maxWidth, lineHeight) {
@@ -224,7 +240,7 @@
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, W, H);
 
-    var topY = tall ? 200 : 110;
+    var topY = tall ? 220 : 120;
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = muted;
     ctx.font = '500 30px ' + body;
@@ -235,21 +251,23 @@
     ctx.fillText(today(), W - pad, topY);
     ctx.textAlign = 'left';
 
-    var fs0 = square ? 62 : 80, lh = square ? 84 : 112;
-    var y = topY + (square ? 120 : (tall ? 190 : 150));
+    var numSize = square ? 220 : 300;
+    var numY = topY + (square ? 200 : 300);
+    ctx.fillStyle = accent;
+    ctx.font = '500 ' + numSize + 'px ' + display;
+    ctx.fillText(String(n), pad, numY);
+    var numW = ctx.measureText(String(n)).width;
     ctx.fillStyle = ink;
-    ctx.font = '500 ' + fs0 + 'px ' + display;
-    SLOGAN.forEach(function (line, i) { ctx.fillText(line, pad, y + lh * i); });
-    y += lh * 2 - 20;
-
+    ctx.font = '500 ' + (square ? 80 : 110) + 'px ' + display;
+    ctx.fillText('件', pad + numW + 16, numY);
+    ctx.font = '500 ' + (square ? 52 : 64) + 'px ' + display;
+    var hy = numY + (square ? 80 : 110), lh = square ? 66 : 80;
+    ctx.fillText('我今天會做的事，', pad, hy);
+    ctx.fillText('在阿富汗被禁止或受限。', pad, hy + lh);
+    var y = hy + lh * 2;
     ctx.fillStyle = rule;
-    ctx.fillRect(pad, y, W - pad * 2, 3);
-    y += 56;
-
-    ctx.fillStyle = muted;
-    ctx.font = '400 30px ' + body;
-    ctx.fillText('我今天會做的 ' + n + ' 件事，在阿富汗：', pad, y);
-    y += square ? 24 : 36;
+    ctx.fillRect(pad, y - 20, W - pad * 2, 3);
+    y += square ? 20 : 36;
 
     var footerH = square ? 160 : 240;
     var rowH = Math.min(square ? 64 : (tall ? 124 : 92), Math.floor((H - footerH - y) / n));
@@ -283,9 +301,9 @@
 
   function copyText(text, msg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { note.textContent = msg; });
+      return navigator.clipboard.writeText(text).then(function () { say(msg); });
     }
-    note.textContent = '此瀏覽器無法自動複製，請手動複製：' + text;
+    say('此瀏覽器無法自動複製，請手動複製：' + text);
     return Promise.resolve();
   }
 
@@ -308,12 +326,12 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      note.textContent = '圖片已下載。';
+      say('圖片已下載。');
     });
   });
 
-  document.getElementById('share').addEventListener('click', function () {
-    toBlob().then(function (blob) {
+  function doShare() {
+    return toBlob().then(function (blob) {
       var file = new File([blob], 'her-day.png', { type: 'image/png' });
       var data = { title: '她們的一天', text: caption() };
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -321,9 +339,11 @@
         return navigator.share(data);
       }
       if (navigator.share) return navigator.share(data);
-      return copyText(caption(), '文案已複製。');
+      return copyText(caption(), '文案已複製，貼給一位朋友。');
     }).catch(function () {});
-  });
+  }
+  document.getElementById('share').addEventListener('click', doShare);
+  document.getElementById('share-main').addEventListener('click', doShare);
 
   document.getElementById('copy').addEventListener('click', function () {
     copyText(caption(), '文案已複製。');
@@ -331,64 +351,71 @@
 
   show(0);
 
-  /* manifesto: the words fill from dim to full as the section scrolls through */
-    var manifesto = document.getElementById('manifesto');
-  var chars = [];
-  Array.prototype.forEach.call(manifesto.querySelectorAll('.t'), function (t) {
-    var full = t.textContent;
-    t.textContent = '';
-    var sr = document.createElement('span');
-    sr.className = 'visually-hidden';
-    sr.textContent = full;
-    var vis = document.createElement('span');
-    vis.setAttribute('aria-hidden', 'true');
-    Array.prototype.forEach.call(full, function (ch) {
-      var s = document.createElement('span');
-      s.className = 'mc';
-      s.textContent = ch;
-      vis.appendChild(s);
-      chars.push(s);
-    });
-    t.appendChild(sr);
-    t.appendChild(vis);
+  /* after: a deck of cards, tap or swipe to move; numbers count up as a card opens */
+  var slides = Array.prototype.slice.call(document.querySelectorAll('#deck .slide'));
+  var bar = document.getElementById('deck-bar');
+  var count = document.getElementById('deck-count');
+  var prev = document.getElementById('deck-prev');
+  var nextBtn = document.getElementById('deck-next');
+  var cur = 0;
+  document.getElementById('deck').style.setProperty('--n', slides.length);
+  slides.forEach(function (s) {
+    var u = s.dataset.bg;
+    if (u) {
+      var d = document.createElement('div');
+      d.className = 'slide__bg';
+      d.setAttribute('aria-hidden', 'true');
+      d.style.backgroundImage = 'url(' + u + ')';
+      s.insertBefore(d, s.firstChild);
+    }
+    bar.appendChild(document.createElement('i'));
   });
 
-  function fill() {
-    var r = manifesto.getBoundingClientRect();
-    var vh = window.innerHeight;
-    var start = vh * 0.85;
-    var p = (start - r.top) / (r.height + start - vh * 0.4);
-    p = Math.max(0, Math.min(1, p));
-    var cut = p * (chars.length + 4);
-    chars.forEach(function (c, i) {
-      c.classList.toggle('on', i < cut - 4);
-      c.classList.toggle('mid', i >= cut - 4 && i < cut);
+  function countUp(slide) {
+    Array.prototype.forEach.call(slide.querySelectorAll('.cnt'), function (el) {
+      var to = parseInt(el.dataset.to, 10);
+      if (reduce) { el.textContent = to; return; }
+      var t0 = performance.now(), dur = 1100;
+      (function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
     });
   }
-  var ticking = false;
-  function onScroll() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () { fill(); ticking = false; });
-  }
-  if (!reduce) {
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    fill();
-  } else {
-    chars.forEach(function (c) { c.classList.add('on'); });
-  }
 
-  /* timeline: each row lights as it enters */
-  var rows = document.querySelectorAll('.rows li');
-  if ('IntersectionObserver' in window && !reduce) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -12% 0px' });
-    rows.forEach(function (r) { io.observe(r); });
-  } else {
-    rows.forEach(function (r) { r.classList.add('in'); });
+  function go(n) {
+    cur = (n + slides.length) % slides.length;
+    slides.forEach(function (s, i) {
+      s.classList.toggle('is-on', i === cur);
+      s.setAttribute('aria-hidden', i === cur ? 'false' : 'true');
+      if (i === cur) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+    });
+    Array.prototype.forEach.call(bar.children, function (b, i) {
+      b.classList.toggle('is-on', i === cur);
+      b.classList.toggle('is-done', i < cur);
+    });
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+    prev.disabled = cur === 0;
+    nextBtn.textContent = cur === slides.length - 1 ? '從頭再看' : '下一張';
+    countUp(slides[cur]);
   }
+  prev.addEventListener('click', function () { go(cur - 1); });
+  nextBtn.addEventListener('click', function () { go(cur + 1); });
+  var deckEl = document.getElementById('deck');
+  deckEl.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { go(cur + 1); } else if (e.key === 'ArrowLeft' && cur > 0) { go(cur - 1); }
+  });
+  var sx = null;
+  deckEl.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') sx = e.clientX; });
+  deckEl.addEventListener('pointerup', function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx;
+    sx = null;
+    if (Math.abs(dx) > 60) go(dx < 0 ? cur + 1 : cur - 1);
+  });
+  /* a footnote or a source jump needs the source list, which is always open */
+  go(0);
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { if (finished) draw(); });
