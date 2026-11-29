@@ -14,6 +14,8 @@
   var endEl = document.getElementById('end');
   var resultSection = document.getElementById('result');
   var note = document.getElementById('share-note');
+  var endNote = document.getElementById('end-note');
+  function say(msg) { note.textContent = msg; endNote.textContent = msg; }
   var altText = document.getElementById('alt-text');
   var canvas = document.getElementById('card');
   var formats = { tall: [1080, 1920], four: [1080, 1350], square: [1080, 1080] };
@@ -197,12 +199,13 @@
     endEl.hidden = true;
     controls.hidden = false;
     resultSection.hidden = true;
-    show(0);
+    if (/[?&]from=share/.test(location.search)) document.getElementById('from').hidden = false;
+  show(0);
     play.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
 
   function caption() {
-    return '我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們被禁止或大多做不到。按住不放，去做一次看看：' + baseUrl();
+    return '我今天會做的 ' + scenes.length + ' 件事，在阿富汗她們被禁止或大多做不到。按住不放，去做一次看看：' + baseUrl() + '?from=share';
   }
 
   function wrap(ctx, text, x, y, maxWidth, lineHeight) {
@@ -298,9 +301,9 @@
 
   function copyText(text, msg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function () { note.textContent = msg; });
+      return navigator.clipboard.writeText(text).then(function () { say(msg); });
     }
-    note.textContent = '此瀏覽器無法自動複製，請手動複製：' + text;
+    say('此瀏覽器無法自動複製，請手動複製：' + text);
     return Promise.resolve();
   }
 
@@ -323,12 +326,12 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-      note.textContent = '圖片已下載。';
+      say('圖片已下載。');
     });
   });
 
-  document.getElementById('share').addEventListener('click', function () {
-    toBlob().then(function (blob) {
+  function doShare() {
+    return toBlob().then(function (blob) {
       var file = new File([blob], 'her-day.png', { type: 'image/png' });
       var data = { title: '她們的一天', text: caption() };
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -336,9 +339,11 @@
         return navigator.share(data);
       }
       if (navigator.share) return navigator.share(data);
-      return copyText(caption(), '文案已複製。');
+      return copyText(caption(), '文案已複製，貼給一位朋友。');
     }).catch(function () {});
-  });
+  }
+  document.getElementById('share').addEventListener('click', doShare);
+  document.getElementById('share-main').addEventListener('click', doShare);
 
   document.getElementById('copy').addEventListener('click', function () {
     copyText(caption(), '文案已複製。');

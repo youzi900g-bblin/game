@@ -38,14 +38,18 @@
   <ol class="ledger" id="ledger" aria-hidden="true"></ol>
   <div class="stage" id="stage">
     <div class="stage__bg" id="bg" aria-hidden="true"></div>
+    <p class="note stage__from" id="from" hidden>有人傳給你這個。花一分鐘，按完六次。</p>
     <div class="scenes" id="scenes" aria-live="polite">
       <article class="scene" id="scene-school" data-scene="school" data-label="去學校上課" data-time="07:30" data-cta="去上課" data-bg="img/classroom.jpg" data-cap="2014 年，帕爾萬省一所學校的空教室。照片早於現行禁令">
         <p class="scene__time">07:30</p>
         <p class="scene__q"><span>你想去學校上課</span></p>
         <div class="scene__reveal">
           <p class="verdict">不行</p>
-          <p class="reason">在阿富汗，自 2021 年 9 月起，女孩被禁止就讀六年級以上；女性自 2022 年 12 月起不能上大學。<a class="fn" href="#src-1">[1]</a></p>
-          <p class="reason">聯合國兒童基金會統計，超過 260 萬名女孩因此失去中學教育；聯合國教科文組織的估計為 240 萬。<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p>
+          <p class="short">女孩不能讀六年級以上，女性不能上大學。<a class="fn" href="#src-1">[1]</a></p>
+          <details class="more"><summary>細節與來源</summary>
+            <p class="reason">在阿富汗，自 2021 年 9 月起，女孩被禁止就讀六年級以上；女性自 2022 年 12 月起不能上大學。<a class="fn" href="#src-1">[1]</a></p>
+            <p class="reason">聯合國兒童基金會統計，超過 260 萬名女孩因此失去中學教育；聯合國教科文組織的估計為 240 萬。<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p>
+          </details>
         </div>
       </article>
       <article class="scene" id="scene-work" data-scene="work" data-label="上班" data-time="09:00" data-cta="去上班" data-bg="img/work.jpg" data-cap="2012 年，巴米揚西側。兩位年輕女性在織毯工坊工作。照片早於現行禁令">
@@ -53,8 +57,11 @@
         <p class="scene__q"><span>你想去上班</span></p>
         <div class="scene__reveal">
           <p class="verdict">大多不行</p>
-          <p class="reason">當局禁止女性在公務體系、國內外非政府組織與美容院等原本提供就業的領域工作。女性勞動參與率 24%，男性 89%。<a class="fn" href="#src-5">[5]</a><a class="fn" href="#src-3">[3]</a></p>
-          <p class="reason">年輕女性中有 78% 沒有就學、就業或職訓，約為男性的 4 倍。<a class="fn" href="#src-3">[3]</a></p>
+          <p class="short">女性不能在公務體系、非政府組織與美容院工作。<a class="fn" href="#src-5">[5]</a></p>
+          <details class="more"><summary>細節與來源</summary>
+            <p class="reason">當局禁止女性在公務體系、國內外非政府組織與美容院等原本提供就業的領域工作。女性勞動參與率 24%，男性 89%。<a class="fn" href="#src-5">[5]</a><a class="fn" href="#src-3">[3]</a></p>
+            <p class="reason">年輕女性中有 78% 沒有就學、就業或職訓，約為男性的 4 倍。<a class="fn" href="#src-3">[3]</a></p>
+          </details>
         </div>
       </article>
       <article class="scene" id="scene-transit" data-scene="transit" data-label="自己搭公車" data-time="12:30" data-cta="搭上公車" data-bg="img/transit.jpg" data-cap="2013 年，喀布爾。公路交會處的圓環空拍。照片早於現行禁令">
@@ -62,8 +69,11 @@
         <p class="scene__q"><span>你想自己搭大眾運輸</span></p>
         <div class="scene__reveal">
           <p class="verdict">不行</p>
-          <p class="reason">2024 年的〈勸善懲惡法〉禁止女性獨自搭乘大眾運輸，也不能看與自己沒有血緣或婚姻關係的男性。<a class="fn" href="#src-4">[4]</a></p>
-          <p class="reason">64% 的女性表示獨自出門覺得不安全，男性是 2%。<a class="fn" href="#src-4">[4]</a></p>
+          <p class="short">女性不能獨自搭乘大眾運輸。<a class="fn" href="#src-4">[4]</a></p>
+          <details class="more"><summary>細節與來源</summary>
+            <p class="reason">2024 年的〈勸善懲惡法〉禁止女性獨自搭乘大眾運輸，也不能看與自己沒有血緣或婚姻關係的男性。<a class="fn" href="#src-4">[4]</a></p>
+            <p class="reason">64% 的女性表示獨自出門覺得不安全，男性是 2%。<a class="fn" href="#src-4">[4]</a></p>
+          </details>
         </div>
       </article>
       <article class="scene" id="scene-park" data-scene="park" data-label="去公園或健身房" data-time="15:00" data-cta="走進公園" data-bg="img/park.jpg" data-cap="2012 年，巴米揚。三位女孩在工坊的花園與遊樂場。照片早於現行禁令">
@@ -71,7 +81,10 @@
         <p class="scene__q"><span>你想去公園或健身房</span></p>
         <div class="scene__reveal">
           <p class="verdict">不行</p>
-          <p class="reason">女性被禁止進入公園、健身房與運動俱樂部等公共空間。<a class="fn" href="#src-5">[5]</a></p>
+          <p class="short">女性不能進入公園與健身房。<a class="fn" href="#src-5">[5]</a></p>
+          <details class="more"><summary>細節與來源</summary>
+            <p class="reason">女性被禁止進入公園、健身房與運動俱樂部等公共空間。<a class="fn" href="#src-5">[5]</a></p>
+          </details>
         </div>
       </article>
       <article class="scene" id="scene-face" data-scene="face" data-label="不遮臉出門" data-time="17:30" data-cta="不遮臉出門" data-bg="img/face.jpg" data-cap="2012 年，巴米揚西側的社區花園。照片早於現行禁令">
@@ -79,7 +92,10 @@
         <p class="scene__q"><span>你想不遮臉出門</span></p>
         <div class="scene__reveal">
           <p class="verdict">不行</p>
-          <p class="reason">〈勸善懲惡法〉要求女性在公共場合遮蓋全身與臉。當局於 2024 年 8 月 21 日宣布批准。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+          <p class="short">女性在公共場合必須遮住全身與臉。<a class="fn" href="#src-4">[4]</a></p>
+          <details class="more"><summary>細節與來源</summary>
+            <p class="reason">〈勸善懲惡法〉要求女性在公共場合遮蓋全身與臉。當局於 2024 年 8 月 21 日宣布批准。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+          </details>
         </div>
       </article>
       <article class="scene" id="scene-voice" data-scene="voice" data-label="在外面開口說話" data-time="19:00" data-cta="開口說話" data-bg="img/voice.jpg" data-cap="2012 年，巴米揚。女性在工坊的學校上課。照片早於現行禁令">
@@ -87,19 +103,31 @@
         <p class="scene__q"><span>你想在外面開口說話</span></p>
         <div class="scene__reveal">
           <p class="verdict">不行</p>
-          <p class="reason">同一部法律禁止女性在公共場合發聲。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+          <p class="short">女性不能在公共場合發聲。<a class="fn" href="#src-4">[4]</a></p>
+          <details class="more"><summary>細節與來源</summary>
+            <p class="reason">同一部法律禁止女性在公共場合發聲。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
+          </details>
         </div>
       </article>
     </div>
     <div class="controls" id="controls"></div>
     <p class="note stage__cap" id="cap"></p>
     <div class="end" id="end" hidden>
-      <p class="end__line">你今天會做的這六件事，<br>在阿富汗都被禁止或受限。</p>
-      <p class="end__fact">2026 年又新增了法令。往下看最新的政策與數字。</p>
-      <div class="actions">
-        <a class="btn" href="#result">做成分享圖</a>
-        <a class="btn btn--secondary" href="#after">最新政策</a>
-        <button class="btn btn--secondary" type="button" id="again">再玩一次</button>
+      <p class="end__line"><span>六件事。</span><span>在阿富汗，<br>都被禁止或受限。</span></p>
+      <div class="acts">
+        <button class="btn act__main" type="button" id="share-main">傳給一個人</button>
+        <p class="note" id="end-note" role="status"></p>
+        <div class="act__cards">
+          <a class="act" href="https://donate.unwomen.org/en/help-women-in-afghanistan" target="_blank" rel="noopener">
+            <span class="act__t">捐一點</span>
+            <span class="act__d">聯合國婦女署的阿富汗專頁。是否捐款由你決定。<span class="fn">[9]</span></span>
+          </a>
+          <a class="act" href="https://www.cec.gov.tw/" target="_blank" rel="noopener">
+            <span class="act__t">回到台灣</span>
+            <span class="act__d">2024 年總統大選約 28% 的選民沒有投票。下次選舉前，先查好投票資訊。<span class="fn">[8]</span></span>
+          </a>
+        </div>
+        <p class="end__more"><a href="#result">下載分享圖</a><a href="#after">最新政策</a><button type="button" id="again">再玩一次</button></p>
       </div>
     </div>
   </div>
@@ -146,36 +174,14 @@
       <article class="slide" data-bg="img/transit.jpg" aria-label="最新政策">
         <h2>最新的限制</h2>
         <ol class="rows">
-          <li><span class="rows__date">2025 年 9 月 7 日起</span><span>女性被禁止進入聯合國在阿富汗全國的辦公場所，包括員工、承包商與訪客。到 2026 年 6 月 30 日已滿 296 天。</span><a class="fn" href="#src-10">[10]</a></li>
-          <li><span class="rows__date">2026 年 5 月</span><span>第 18 號法令〈夫妻司法分居法典〉刊登於官方公報。聯合國阿富汗援助團表示，這是女性與女孩權利持續被侵蝕的一環；據 KabulNow 轉述，援助團指出該法令暗示允許童婚，並讓女孩到青春期後的沉默可被解讀為同意婚姻。</span><a class="fn" href="#src-12">[12]</a></li>
-          <li><span class="rows__date">2026 年 5 至 6 月</span><span>約 12 萬名男性考生參加大學入學考試，沒有任何女性或女孩參加。</span><a class="fn" href="#src-10">[10]</a></li>
-          <li><span class="rows__date">2026 年 8 月</span><span>聯合國機構統計，限制教育、工作與行動自由的法令已超過 100 項。婦女署訪談發現，一半的受訪女性每月只出門一到兩次。</span><a class="fn" href="#src-11">[11]</a></li>
+          <li><span class="rows__date">2025 年 9 月起</span><span>女性不能進入聯合國在阿富汗的辦公場所。到 2026 年 6 月 30 日，已 296 天。</span><a class="fn" href="#src-10">[10]</a></li>
+          <li><span class="rows__date">2026 年 5 月</span><span>第 18 號法令出現。聯合國表示女性與女孩的權利持續被侵蝕；據 KabulNow 轉述，法令暗示允許童婚。</span><a class="fn" href="#src-12">[12]</a></li>
+          <li><span class="rows__date">2026 年 5 至 6 月</span><span>12 萬名男性考生參加大學入學考試，沒有女性。</span><a class="fn" href="#src-10">[10]</a></li>
+          <li><span class="rows__date">2026 年 8 月</span><span>限制女性的法令已超過 100 項。</span><a class="fn" href="#src-11">[11]</a></li>
         </ol>
       </article>
 
-      <article class="slide" data-bg="img/library.jpg" aria-label="時間軸">
-        <h2>2021 年至今</h2>
-        <ol class="rows">
-          <li><span class="rows__date">2021 年 9 月</span><span>女孩被禁止就讀六年級以上。</span><a class="fn" href="#src-1">[1]</a></li>
-          <li><span class="rows__date">2022 年 12 月</span><span>女性被禁止就讀大學。</span><a class="fn" href="#src-1">[1]</a></li>
-          <li><span class="rows__date">2024 年 8 月</span><span>〈勸善懲惡法〉批准，女性被禁止在公共場合發聲。三年間已有 70 多項法令與指示限制女性權利。</span><a class="fn" href="#src-4">[4]</a></li>
-          <li><span class="rows__date">2025 年 6 月</span><span>78% 的年輕女性沒有就學、就業或職訓。</span><a class="fn" href="#src-3">[3]</a></li>
-          <li><span class="rows__date">2025 年 8 月</span><span>沒有任何一項限制女性與女孩的法令被撤銷。</span><a class="fn" href="#src-6">[6]</a></li>
-          <li><span class="rows__date">2026 年 8 月</span><span>240 萬至 260 萬名女孩被擋在中學之外，兩個數字分別來自教科文組織與兒童基金會。</span><a class="fn" href="#src-2">[2]</a></li>
-        </ol>
-      </article>
-
-      <article class="slide" data-bg="img/park.jpg" aria-label="可以做的事">
-        <h2>可以做的事</h2>
-        <p class="lead">台灣 2024 年總統大選投票率為 71.86%（中選會主委公布，中央社報導），約 28% 的選民沒有投票。<a class="fn" href="#src-8">[8]</a></p>
-        <ol class="steps">
-          <li>把結果圖傳給一位朋友。</li>
-          <li>下次選舉前，花十分鐘讀一次候選人的政見。</li>
-          <li>閱讀<a href="https://www.unwomen.org/en/digital-library/publications/2025/08/gender-alert-four-years-of-taliban-rule-afghan-women-resist-as-restrictions-tighten">聯合國原始報告</a>。</li>
-          <li>想直接支持，可看<a href="https://donate.unwomen.org/en/help-women-in-afghanistan">聯合國婦女署的阿富汗專頁</a>。該頁說明捐款用於婦女署在阿富汗的工作，是否捐款由你決定。<a class="fn" href="#src-9">[9]</a></li>
-        </ol>
-      </article>
-    </div>
+          </div>
     <div class="deck__nav" id="deck-nav">
       <button class="btn btn--secondary" type="button" id="deck-prev">上一張</button>
       <p class="deck__count" id="deck-count" aria-live="off"></p>

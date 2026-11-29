@@ -79,10 +79,28 @@ html:not(.js) .ledger, html:not(.js) .controls, html:not(.js) .stage__cap { disp
 .stage__cap { text-align: left; }
 .stage__cap:empty { display: none; }
 
-.end { display: grid; gap: var(--space-lg); }
+.end { display: grid; gap: var(--space-xl); }
 .end__line { font: var(--display-weight) var(--text-display)/1.3 var(--font-display); letter-spacing: var(--tracking-display); }
-.end__fact { font-size: var(--text-lead); line-height: 1.6; color: var(--color-ink-2); max-width: 32rem; }
-.js .end:not([hidden]) { animation: arrive 700ms var(--ease-out) both; }
+.end__line span { display: block; }
+.js .end:not([hidden]) .end__line span { animation: arrive 700ms var(--ease-out) both; }
+.js .end:not([hidden]) .end__line span:nth-child(2) { animation-delay: 1000ms; }
+.js .end:not([hidden]) .acts { animation: arrive 700ms var(--ease-out) 2400ms both; }
+.acts { display: grid; gap: var(--space-md); }
+.act__main { min-height: 72px; justify-content: center; font-size: var(--text-lg); border-radius: var(--radius-lg); }
+.act__cards { display: grid; gap: var(--space-sm); }
+.act { display: grid; gap: var(--space-2xs); padding: var(--space-md) var(--space-lg); border: 1px solid var(--color-rule-strong); border-radius: var(--radius-md); background: color-mix(in oklab, var(--color-paper-2) 86%, transparent); color: var(--color-ink); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
+.act:hover { background: var(--color-paper-3); }
+.act__t { font: 500 var(--text-lg)/1.4 var(--font-body); }
+.act__d { font: 400 var(--text-sm)/1.6 var(--font-body); color: var(--color-ink-2); }
+.end__more { display: flex; flex-wrap: wrap; gap: var(--space-lg); font: 400 var(--text-sm)/1 var(--font-body); }
+.end__more a, .end__more button { padding: var(--space-sm) 0; min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--color-dim); text-underline-offset: 0.2em; cursor: pointer; }
+.end__more a:hover, .end__more button:hover { color: var(--color-ink); text-decoration-color: var(--color-ink); }
+
+.scene .short { font: 500 var(--text-lg)/1.6 var(--font-body); color: var(--color-ink); }
+.more summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; font: 400 var(--text-sm)/1.4 var(--font-body); color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--color-dim); text-underline-offset: 0.2em; }
+.more[open] summary { margin-bottom: var(--space-xs); }
+.more .reason { font-size: var(--text-sm); }
+.stage__from { color: var(--color-ink-2); }
 
 @media (min-width: 60rem) {
   .play { grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); grid-template-rows: 1fr; min-height: calc(100svh - 64px); }
@@ -94,6 +112,7 @@ html:not(.js) .ledger, html:not(.js) .controls, html:not(.js) .stage__cap { disp
   .ledger li.is-denied .ledger__l { color: var(--color-muted); text-decoration: line-through; text-decoration-color: var(--color-accent); text-decoration-thickness: 2px; }
   .stage { justify-content: center; padding-right: var(--gutter); }
   .stage > *:not(.stage__bg) { max-width: 40rem; }
+  .act__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stage__bg::after { background: linear-gradient(to right, var(--color-paper) 6%, transparent 55%), linear-gradient(to top, var(--color-paper) 6%, transparent 55%); }
   .stage__bg.is-on { opacity: 0.6; }
   .stage.is-denied .stage__bg.is-on { opacity: 0.3; }
@@ -188,3 +207,4 @@ html:not(.js) .slide { grid-area: auto; border-top: 1px solid var(--color-rule);
 @media (max-width: 40rem) {
   .top__nav { gap: var(--space-md); }
 }
+@media (prefers-reduced-motion: reduce) { .js .end:not([hidden]) .end__line span, .js .end:not([hidden]) .acts { animation-delay: 0ms !important; } }
