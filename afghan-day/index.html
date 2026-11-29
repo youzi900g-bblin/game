@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#161513">
-<title>她們的一天｜我可以忍受黑暗，如果我不曾見過太陽</title>
+<title>她們的一天｜按住，去做你今天的每一件事</title>
 <meta name="description" content="按住不放，去做你今天的每一件事。看看在阿富汗，哪些事被禁止。每一項都附聯合國文件來源。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="我可以忍受黑暗，如果我不曾見過太陽">
+<meta property="og:title" content="按住，去做你今天的每一件事">
 <meta property="og:description" content="按住不放，去做你今天的每一件事。">
 <meta property="og:url" content="https://youzi900g-bblin.github.io/game/afghan-day/">
 <meta property="og:image" content="https://youzi900g-bblin.github.io/game/afghan-day/og.png">
@@ -25,7 +25,7 @@
   <div class="container top__row">
     <a class="top__mark" href="#top">她們的一天</a>
     <nav aria-label="頁內導覽" class="top__nav">
-      <a href="#timeline">時間軸</a>
+      <a href="#after">最新政策</a>
       <a href="#sources">資料來源</a>
     </nav>
   </div>
@@ -48,7 +48,7 @@
           <p class="reason">聯合國兒童基金會統計，超過 260 萬名女孩因此失去中學教育；聯合國教科文組織的估計為 240 萬。<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p>
         </div>
       </article>
-      <article class="scene" id="scene-work" data-scene="work" data-label="上班" data-time="09:00" data-cta="去上班">
+      <article class="scene" id="scene-work" data-scene="work" data-label="上班" data-time="09:00" data-cta="去上班" data-bg="img/work.jpg" data-cap="2012 年，巴米揚西側。兩位年輕女性在織毯工坊工作。照片早於現行禁令">
         <p class="scene__time">09:00</p>
         <p class="scene__q"><span>你想去上班</span></p>
         <div class="scene__reveal">
@@ -57,7 +57,7 @@
           <p class="reason">年輕女性中有 78% 沒有就學、就業或職訓，約為男性的 4 倍。<a class="fn" href="#src-3">[3]</a></p>
         </div>
       </article>
-      <article class="scene" id="scene-transit" data-scene="transit" data-label="自己搭公車" data-time="12:30" data-cta="搭上公車">
+      <article class="scene" id="scene-transit" data-scene="transit" data-label="自己搭公車" data-time="12:30" data-cta="搭上公車" data-bg="img/transit.jpg" data-cap="2013 年，喀布爾。公路交會處的圓環空拍。照片早於現行禁令">
         <p class="scene__time">12:30</p>
         <p class="scene__q"><span>你想自己搭大眾運輸</span></p>
         <div class="scene__reveal">
@@ -66,7 +66,7 @@
           <p class="reason">64% 的女性表示獨自出門覺得不安全，男性是 2%。<a class="fn" href="#src-4">[4]</a></p>
         </div>
       </article>
-      <article class="scene" id="scene-park" data-scene="park" data-label="去公園或健身房" data-time="15:00" data-cta="走進公園">
+      <article class="scene" id="scene-park" data-scene="park" data-label="去公園或健身房" data-time="15:00" data-cta="走進公園" data-bg="img/park.jpg" data-cap="2012 年，巴米揚。三位女孩在工坊的花園與遊樂場。照片早於現行禁令">
         <p class="scene__time">15:00</p>
         <p class="scene__q"><span>你想去公園或健身房</span></p>
         <div class="scene__reveal">
@@ -74,7 +74,7 @@
           <p class="reason">女性被禁止進入公園、健身房與運動俱樂部等公共空間。<a class="fn" href="#src-5">[5]</a></p>
         </div>
       </article>
-      <article class="scene" id="scene-face" data-scene="face" data-label="不遮臉出門" data-time="17:30" data-cta="不遮臉出門">
+      <article class="scene" id="scene-face" data-scene="face" data-label="不遮臉出門" data-time="17:30" data-cta="不遮臉出門" data-bg="img/face.jpg" data-cap="2012 年，巴米揚西側的社區花園。照片早於現行禁令">
         <p class="scene__time">17:30</p>
         <p class="scene__q"><span>你想不遮臉出門</span></p>
         <div class="scene__reveal">
@@ -82,7 +82,7 @@
           <p class="reason">〈勸善懲惡法〉要求女性在公共場合遮蓋全身與臉。當局於 2024 年 8 月 21 日宣布批准。<a class="fn" href="#src-4">[4]</a><a class="fn" href="#src-7">[7]</a></p>
         </div>
       </article>
-      <article class="scene" id="scene-voice" data-scene="voice" data-label="在外面開口說話" data-time="19:00" data-cta="開口說話">
+      <article class="scene" id="scene-voice" data-scene="voice" data-label="在外面開口說話" data-time="19:00" data-cta="開口說話" data-bg="img/voice.jpg" data-cap="2012 年，巴米揚。女性在工坊的學校上課。照片早於現行禁令">
         <p class="scene__time">19:00</p>
         <p class="scene__q"><span>你想在外面開口說話</span></p>
         <div class="scene__reveal">
@@ -94,10 +94,11 @@
     <div class="controls" id="controls"></div>
     <p class="note stage__cap" id="cap"></p>
     <div class="end" id="end" hidden>
-      <p class="end__line">我可以忍受黑暗，<br>如果我不曾見過太陽。</p>
-      <p class="end__fact">你今天會做的這六件事，在阿富汗都被禁止或受限。</p>
+      <p class="end__line">你今天會做的這六件事，<br>在阿富汗都被禁止或受限。</p>
+      <p class="end__fact">2026 年又新增了法令。往下看最新的政策與數字。</p>
       <div class="actions">
         <a class="btn" href="#result">做成分享圖</a>
+        <a class="btn btn--secondary" href="#after">最新政策</a>
         <button class="btn btn--secondary" type="button" id="again">再玩一次</button>
       </div>
     </div>
@@ -106,8 +107,8 @@
 
 <section class="result container" id="result" hidden aria-labelledby="result-title">
   <div class="result__text">
-    <h2 id="result-title">我可以忍受黑暗，<br>如果我不曾見過太陽</h2>
-    <p class="lead">傳給一位還沒玩過的人，請對方也按住一次</p>
+    <h2 id="result-title">把這一天傳給還沒玩過的人</h2>
+    <p class="lead">請對方也按住一次。</p>
     <div class="formats" role="radiogroup" aria-label="圖片尺寸">
       <button class="fmt" type="button" role="radio" aria-checked="false" data-fmt="tall">直式 9:16</button>
       <button class="fmt" type="button" role="radio" aria-checked="true" data-fmt="four">4:5</button>
@@ -129,75 +130,63 @@
   </figure>
 </section>
 
-<section class="manifesto container" id="manifesto" aria-label="事實摘要">
-  <p class="manifesto__text">
-    <span class="t">女孩被禁止就讀六年級以上。</span><a class="fn" href="#src-1">[1]</a>
-    <span class="t">女性被禁止就讀大學。</span><a class="fn" href="#src-1">[1]</a>
-    <span class="t">女性被禁止在公共場合發聲。</span><a class="fn" href="#src-4">[4]</a>
-    <span class="t">截至 2025 年 8 月，沒有任何一項限制被撤銷。</span><a class="fn" href="#src-6">[6]</a>
-  </p>
-</section>
+<section class="after container" id="after" aria-label="最新政策與數字">
+  <div class="deck" id="deck">
+    <div class="deck__bar" id="deck-bar" aria-hidden="true"></div>
+    <div class="deck__slides" id="deck-slides" aria-live="polite">
 
-<section class="stats container" aria-label="數字">
-  <div class="card stat stat--lead">
-    <p class="stat__label">年輕女性不在學、不在職、不在職訓</p>
-    <p class="stat__fig">78%</p>
-    <p class="stat__cmp">約為男性的 4 倍<a class="fn" href="#src-3">[3]</a></p>
-  </div>
-  <div class="card stat">
-    <p class="stat__label">女性勞動參與率</p>
-    <p class="stat__fig">24%</p>
-    <p class="stat__cmp">男性為 89%<a class="fn" href="#src-3">[3]</a></p>
-  </div>
-  <div class="card stat">
-    <p class="stat__label">被擋在中學之外的女孩</p>
-    <p class="stat__fig">260 萬</p>
-    <p class="stat__cmp">教科文組織估計為 240 萬<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p>
-  </div>
-</section>
+      <article class="slide" data-bg="img/classroom.jpg" aria-label="數字">
+        <ul class="figs">
+          <li><p class="fig"><span class="cnt" data-to="78">78</span>%</p><p class="fig__cap">年輕女性不在學、不在職、不在職訓，約為男性的 4 倍<a class="fn" href="#src-3">[3]</a></p></li>
+          <li><p class="fig"><span class="cnt" data-to="24">24</span>%</p><p class="fig__cap">女性勞動參與率，男性為 89%<a class="fn" href="#src-3">[3]</a></p></li>
+          <li><p class="fig"><span class="cnt" data-to="260">260</span> 萬</p><p class="fig__cap">被擋在中學之外的女孩（兒童基金會）。教科文組織估計為 240 萬<a class="fn" href="#src-1">[1]</a><a class="fn" href="#src-2">[2]</a></p></li>
+        </ul>
+      </article>
 
-<section class="photoband container" aria-label="喀布爾大學中央圖書館">
-  <figure class="photoband__fig">
-    <img src="img/library.jpg" width="1600" height="900" loading="lazy" alt="喀布爾大學中央圖書館：一排排書架前，擺著空著的木桌與椅子，桌上有花。">
-    <figcaption class="photoband__cap">
-      <p class="photoband__head">2022 年 12 月起，女性被禁止就讀大學</p>
-      <p class="note">喀布爾大學中央圖書館，2008 年。照片早於現行禁令，已裁切</p>
-    </figcaption>
-  </figure>
-</section>
+      <article class="slide" data-bg="img/transit.jpg" aria-label="最新政策">
+        <h2>最新的限制</h2>
+        <ol class="rows">
+          <li><span class="rows__date">2025 年 9 月 7 日起</span><span>女性被禁止進入聯合國在阿富汗全國的辦公場所，包括員工、承包商與訪客。到 2026 年 6 月 30 日已滿 296 天。</span><a class="fn" href="#src-10">[10]</a></li>
+          <li><span class="rows__date">2026 年 5 月</span><span>第 18 號法令〈夫妻司法分居法典〉刊登於官方公報。聯合國阿富汗援助團表示，這是女性與女孩權利持續被侵蝕的一環；據 KabulNow 轉述，援助團指出該法令暗示允許童婚，並讓女孩到青春期後的沉默可被解讀為同意婚姻。</span><a class="fn" href="#src-12">[12]</a></li>
+          <li><span class="rows__date">2026 年 5 至 6 月</span><span>約 12 萬名男性考生參加大學入學考試，沒有任何女性或女孩參加。</span><a class="fn" href="#src-10">[10]</a></li>
+          <li><span class="rows__date">2026 年 8 月</span><span>聯合國機構統計，限制教育、工作與行動自由的法令已超過 100 項。婦女署訪談發現，一半的受訪女性每月只出門一到兩次。</span><a class="fn" href="#src-11">[11]</a></li>
+        </ol>
+      </article>
 
-<section class="timeline container" id="timeline" aria-labelledby="timeline-title">
-  <h2 id="timeline-title">2021 年至 2026 年的主要事件</h2>
-  <ol class="rows">
-    <li><span class="rows__date">2021 年 9 月</span><span>女孩被禁止就讀六年級以上。</span><a class="fn" href="#src-1">[1]</a></li>
-    <li><span class="rows__date">2022 年 12 月</span><span>女性被禁止就讀大學。</span><a class="fn" href="#src-1">[1]</a></li>
-    <li><span class="rows__date">2024 年 8 月</span><span>〈勸善懲惡法〉批准，女性被禁止在公共場合發聲。三年間已有 70 多項法令與指示限制女性權利。</span><a class="fn" href="#src-4">[4]</a></li>
-    <li><span class="rows__date">2025 年 6 月</span><span>78% 的年輕女性沒有就學、就業或職訓。</span><a class="fn" href="#src-3">[3]</a></li>
-    <li><span class="rows__date">2025 年 8 月</span><span>沒有任何一項限制女性與女孩的法令被撤銷。</span><a class="fn" href="#src-6">[6]</a></li>
-    <li><span class="rows__date">2026 年 8 月</span><span>240 萬至 260 萬名女孩被擋在中學之外，兩個數字分別來自聯合國教科文組織與聯合國兒童基金會。</span><a class="fn" href="#src-1">[1]</a></li>
-  </ol>
-</section>
+      <article class="slide" data-bg="img/library.jpg" aria-label="時間軸">
+        <h2>2021 年至今</h2>
+        <ol class="rows">
+          <li><span class="rows__date">2021 年 9 月</span><span>女孩被禁止就讀六年級以上。</span><a class="fn" href="#src-1">[1]</a></li>
+          <li><span class="rows__date">2022 年 12 月</span><span>女性被禁止就讀大學。</span><a class="fn" href="#src-1">[1]</a></li>
+          <li><span class="rows__date">2024 年 8 月</span><span>〈勸善懲惡法〉批准，女性被禁止在公共場合發聲。三年間已有 70 多項法令與指示限制女性權利。</span><a class="fn" href="#src-4">[4]</a></li>
+          <li><span class="rows__date">2025 年 6 月</span><span>78% 的年輕女性沒有就學、就業或職訓。</span><a class="fn" href="#src-3">[3]</a></li>
+          <li><span class="rows__date">2025 年 8 月</span><span>沒有任何一項限制女性與女孩的法令被撤銷。</span><a class="fn" href="#src-6">[6]</a></li>
+          <li><span class="rows__date">2026 年 8 月</span><span>240 萬至 260 萬名女孩被擋在中學之外，兩個數字分別來自教科文組織與兒童基金會。</span><a class="fn" href="#src-2">[2]</a></li>
+        </ol>
+      </article>
 
-<section class="rights container" id="rights" aria-labelledby="rights-title">
-  <h2 id="rights-title">限制是一項一項加上去的</h2>
-  <div class="rights__body">
-    <p class="lead">截至 2024 年 8 月，當局已發布 70 多項限制女性權利的法令與指示（聯合國婦女署）。</p>
-    <p>台灣 2024 年總統大選投票率為 71.86%（中選會主委公布，中央社報導），約 28% 的選民沒有投票。<a class="fn" href="#src-8">[8]</a></p>
-  </div>
-  <div class="card todo">
-    <h3>可以做的事</h3>
-    <ol class="steps">
-      <li>把結果圖傳給一位朋友。</li>
-      <li>下次選舉前，花十分鐘讀一次候選人的政見。</li>
-      <li>閱讀<a href="https://www.unwomen.org/en/digital-library/publications/2025/08/gender-alert-four-years-of-taliban-rule-afghan-women-resist-as-restrictions-tighten">聯合國原始報告</a>。</li>
-      <li>想直接支持，可看<a href="https://donate.unwomen.org/en/help-women-in-afghanistan">聯合國婦女署的阿富汗專頁</a>。該頁說明捐款用於婦女署在阿富汗的工作，是否捐款由你決定。<a class="fn" href="#src-9">[9]</a></li>
-    </ol>
+      <article class="slide" data-bg="img/park.jpg" aria-label="可以做的事">
+        <h2>可以做的事</h2>
+        <p class="lead">台灣 2024 年總統大選投票率為 71.86%（中選會主委公布，中央社報導），約 28% 的選民沒有投票。<a class="fn" href="#src-8">[8]</a></p>
+        <ol class="steps">
+          <li>把結果圖傳給一位朋友。</li>
+          <li>下次選舉前，花十分鐘讀一次候選人的政見。</li>
+          <li>閱讀<a href="https://www.unwomen.org/en/digital-library/publications/2025/08/gender-alert-four-years-of-taliban-rule-afghan-women-resist-as-restrictions-tighten">聯合國原始報告</a>。</li>
+          <li>想直接支持，可看<a href="https://donate.unwomen.org/en/help-women-in-afghanistan">聯合國婦女署的阿富汗專頁</a>。該頁說明捐款用於婦女署在阿富汗的工作，是否捐款由你決定。<a class="fn" href="#src-9">[9]</a></li>
+        </ol>
+      </article>
+    </div>
+    <div class="deck__nav" id="deck-nav">
+      <button class="btn btn--secondary" type="button" id="deck-prev">上一張</button>
+      <p class="deck__count" id="deck-count" aria-live="off"></p>
+      <button class="btn" type="button" id="deck-next">下一張</button>
+    </div>
   </div>
 </section>
 
 <section class="sources container" id="sources" aria-labelledby="sources-title">
   <h2 id="sources-title">資料來源</h2>
-  <p class="sources__note">數字以原文為準。頁面上的「不行」指當局頒布的規定。〈勸善懲惡法〉為本站的中譯，原名為 Law on the Promotion of Virtue and the Prevention of Vice。聯合國教科文組織與聯合國兒童基金會對失學女孩的估計不同，本站兩者並列。</p>
+  <p class="sources__note">數字以原文為準。頁面上的「不行」指當局頒布的規定。〈勸善懲惡法〉為本站的中譯，原名為 Law on the Promotion of Virtue and the Prevention of Vice。聯合國教科文組織與聯合國兒童基金會對失學女孩的估計不同，本站兩者並列。第 18 號法令的頒布時間，聯合國新聞稱為 4 月，KabulNow 稱官方公報於 5 月 14 日刊登，本站採後者。〈夫妻司法分居法典〉為本站的中譯，原名為 Code on Judicial Separation of Spouses。</p>
   <ol class="sources__list">
     <li id="src-1"><a href="https://www.unicef.org/press-releases/more-26-million-girls-afghanistan-have-been-denied-secondary-education-2021">聯合國兒童基金會：超過 260 萬名阿富汗女孩自 2021 年起被剝奪中學教育</a>，2026 年 8 月 14 日</li>
     <li id="src-2"><a href="https://www.pbs.org/newshour/world/2-4-million-afghan-girls-shut-out-of-secondary-school-during-5-years-of-taliban-rule-un-says">PBS NewsHour（美聯社）：教科文組織估計 240 萬名女孩被擋在中學之外</a>，2026 年 8 月 11 日</li>
@@ -208,6 +197,10 @@
     <li id="src-7"><a href="https://unama.unmissions.org/sites/default/files/pvpv_report_final_10_aprill_2025.pdf">聯合國阿富汗援助團：〈勸善懲惡法〉執行報告</a>，2025 年 4 月</li>
     <li id="src-8"><a href="https://www.cna.com.tw/news/aipl/202401140007.aspx">中央社：賴蕭配當選，國會席次三黨不過半（投票率 71.86%）</a>，2024 年 1 月 14 日</li>
     <li id="src-9"><a href="https://donate.unwomen.org/en/help-women-in-afghanistan">聯合國婦女署：幫助阿富汗婦女與女孩（捐款頁）</a></li>
+
+    <li id="src-10"><a href="https://news.un.org/en/story/2026/07/1168039">聯合國新聞：A hijab inspection, a slap, a warning letter: Inside three months of Taliban rule（聯合國阿富汗援助團 2026 年 4 至 6 月報告）</a>，2026 年 7 月 28 日</li>
+    <li id="src-11"><a href="https://news.un.org/en/story/2026/08/1168123">聯合國新聞：Five years after Taliban takeover, Afghan women 'erased from public life'</a>，2026 年 8 月 12 日</li>
+    <li id="src-12"><a href="https://kabulnow.com/2026/05/taliban-decree-on-spousal-separation-deepens-discrimination-against-women-and-girls-un-warns/">KabulNow：Taliban Decree on Spousal Separation Deepens Discrimination Against Women and Girls, UN Warns（引述聯合國阿富汗援助團聲明）</a>，2026 年 5 月 21 日</li>
   </ol>
 </section>
 
@@ -216,7 +209,7 @@
 <footer class="foot">
   <div class="container foot__grid">
     <p class="note">本站內容整理自上列公開文件，不代表任何組織。</p>
-    <p class="note">照片：教室（2014 年 4 月 16 日，PFC Nikayla Shodeen，美國陸軍，<a href="https://commons.wikimedia.org/wiki/File:A_chair_is_placed_by_the_window_in_an_empty_classroom_at_a_school_near_Bagram_Airfield,_Parwan_province,_Afghanistan,_April_16,_2014_140416-A-IY570-142.jpg">公有領域，來源 Wikimedia Commons</a>，已裁切）。圖書館（2008 年 10 月 26 日，stepnout，<a href="https://commons.wikimedia.org/wiki/File:Kabul_University_Central_Library.jpg">Wikimedia Commons</a>，<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>，已裁切）。</p>
+    <p class="note">照片：教室（2014 年 4 月 16 日，PFC Nikayla Shodeen，美國陸軍，<a href="https://commons.wikimedia.org/wiki/File:A_chair_is_placed_by_the_window_in_an_empty_classroom_at_a_school_near_Bagram_Airfield,_Parwan_province,_Afghanistan,_April_16,_2014_140416-A-IY570-142.jpg">公有領域，來源 Wikimedia Commons</a>，已裁切）。圖書館（2008 年 10 月 26 日，stepnout，<a href="https://commons.wikimedia.org/wiki/File:Kabul_University_Central_Library.jpg">Wikimedia Commons</a>，<a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>，已裁切）。織毯、花園與社區花園、識字班（2012 年 6 月 20 日，Sgt. Ken Scar，美國陸軍，公有領域，Wikimedia Commons：<a href="https://commons.wikimedia.org/wiki/File:Arzu_Studio_Hope_creates_oasis_of_opportunity_for_Afghan_women_120620-A-ZU930-029.jpg">織毯</a>、<a href="https://commons.wikimedia.org/wiki/File:Arzu_Studio_Hope_creates_oasis_of_opportunity_for_Afghan_women_120620-A-ZU930-020.jpg">花園</a>、<a href="https://commons.wikimedia.org/wiki/File:Arzu_Studio_Hope_creates_oasis_of_opportunity_for_Afghan_women_120620-A-ZU930-028.jpg">社區花園</a>、<a href="https://commons.wikimedia.org/wiki/File:Arzu_Studio_Hope_creates_oasis_of_opportunity_for_Afghan_women_120620-A-ZU930-016.jpg">識字班</a>）。喀布爾圓環（2013 年 9 月 21 日，Staff Sgt. Rachel M. Copeland，美國陸軍，<a href="https://commons.wikimedia.org/wiki/File:1025052_An_aerial_view_of_the_traffic_circle_in_Kabul_2013.jpg">公有領域，來源 Wikimedia Commons</a>）。所有照片都早於現行禁令，說明文字依來源頁面描述改寫。</p>
   </div>
 </footer>
 
