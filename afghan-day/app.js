@@ -89,7 +89,7 @@
 
   function caption() {
     var n = selected().length;
-    return '我今天會做的 ' + n + ' 件事，在阿富汗她們做不到。你的一天呢？ ' + baseUrl() + '?c=' + n;
+    return '我今天會做的 ' + n + ' 件事，在阿富汗她們做不到。 ' + baseUrl() + '?c=' + n;
   }
 
   function updateText() {
