@@ -1,22 +1,25 @@
-# Claude Code 串接 Gemini
+# Claude Code 串接 Gemini（全域，所有 repo 通用）
 
-Claude Code 透過 `.mcp.json` 的 `gemini-cli` 伺服器（套件 `gemini-mcp-tool`），呼叫本機的 Gemini CLI。用途：請 Gemini 給第二意見、看圖、審稿。
+使用套件：`@rlabs-inc/gemini-mcp`（第三方，非 Google 官方）。以 user scope 註冊，設定存在使用者自己電腦的 `~/.claude.json`，任何 repo 都能用，repo 內不需要任何設定檔。
 
 ## 一次性設定（在你自己的電腦）
 
-1. 安裝 Gemini CLI：`npm install -g @google/gemini-cli`
-2. 取得 API 金鑰：到 Google AI Studio（aistudio.google.com）建立 Gemini API key。
-3. 設定環境變數（不要寫進 repo）：`export GEMINI_API_KEY="你的金鑰"`
-   - 也可執行 `gemini` 後用 Google 帳號登入，不必金鑰。
-4. 重開 Claude Code，專案會詢問是否信任 `.mcp.json`，選允許。
-5. 在 Claude Code 輸入 `/mcp`，確認 `gemini-cli` 顯示已連線。
+1. 到 Google AI Studio（aistudio.google.com/apikey）建立 Gemini API key。
+2. 執行：
+
+   ```bash
+   claude mcp add gemini -s user -- env GEMINI_API_KEY=你的金鑰 npx -y @rlabs-inc/gemini-mcp
+   ```
+
+3. 執行 `claude mcp list`，確認 `gemini` 已連線。
 
 ## 使用
 
-直接對 Claude 說「請 Gemini 看這張圖」「請 Gemini 審這份文案」，Claude 會呼叫 MCP 工具轉交。
+直接對 Claude 說要做的事，例如「請 Gemini 審這份文案」「用 Gemini 生一張圖」。生圖、生影片需要金鑰有對應權限，計費以 Google 目前方案為準。
 
 ## 注意
 
-- 金鑰只放環境變數或 GitHub Secrets，不要提交。
+- 指令中的金鑰會存在 `~/.claude.json`，不要提交到任何 repo，也不要貼到對話。
+- 第三方套件會取得你的金鑰，安裝前可先看 github.com/RLabs-Inc/gemini-mcp。
 - 送給 Gemini 的內容會離開本機，機敏內容不要轉交。
-- 雲端 Claude Code 工作階段需在環境設定加入金鑰與對應網路主機，才能使用。
+- 雲端 Claude Code 工作階段不讀你電腦的設定，要另外在環境設定加入金鑰與網路主機。
