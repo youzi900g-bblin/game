@@ -55,7 +55,20 @@
   const reviewScore = () => (S && S.review && typeof S.review.score === "number" ? S.review.score : C.REVIEW_START);
   const reviewStars = () => Math.min(5, Math.max(1, Math.floor(reviewScore() / 10)));
   const reviewBonus = () => ((reviewStars() - 3) / 2) * C.REVIEW_CHANCE_MAX;
-  const saleChance = (price, it) => { const r = price / marketPrice(it); return Math.min(1, Math.max(0, (C.SALE_CHANCE.find(([max]) => r <= max) || [0, 0.03])[1] + reviewBonus())); };
+  const saleChance = (price, it) => { const r = price / marketPrice(it); return Math.min(1, Math.max(0, (C.SALE_CHANCE.find(([max]) => r <= max) || [0, 0.03])[1] + reviewBonus() + styleBonus())); };
+  // 風格加成：身上穿著同一風格的衣服達 STYLE_MIN 件，且是本季流行的風格，成交機率加 STYLE_BONUS
+  function lookStyles() {
+    const w = Object.values((S && S.worn) || {}), cnt = {};
+    ((S && S.closet) || []).filter((i) => w.includes(i.id)).forEach((i) => (i.tags || []).forEach((t) => { cnt[t] = (cnt[t] || 0) + 1; }));
+    return cnt;
+  }
+  const styleBonus = () => (S && S.season && (lookStyles()[S.season.up] || 0) >= C.STYLE_MIN ? C.STYLE_BONUS : 0);
+  function styleLine() {   // 私人衣櫃左側：目前穿搭的風格與加成
+    const cnt = lookStyles(), tags = Object.keys(cnt).filter((t) => cnt[t] >= C.STYLE_MIN).sort((a, b) => cnt[b] - cnt[a]);
+    if (!tags.length) return `<p class="muted stylenote">身上同一風格的衣服穿 ${C.STYLE_MIN} 件，就成了一種穿搭風格。</p>`;
+    const hot = styleBonus() > 0;
+    return `<p class="stylenote"><b>穿搭風格　${tags.map(esc).join("、")}</b>${hot ? `<br><span class="money-up">${esc(S.season.up)}正流行！成交機率 +${Math.round(C.STYLE_BONUS * 100)}%</span>` : `<br><span class="muted">${S.season ? `本季流行${esc(S.season.up)}，穿成這個風格可以加成交機率。` : ""}</span>`}</p>`;
+  }
   const chanceLabel = (p) => (p >= 0.75 ? "很高" : p >= 0.5 ? "高" : p >= 0.25 ? "中" : p >= 0.1 ? "低" : "很低");
   const chanceText = (price, it) => { const p = saleChance(price, it); return `${chanceLabel(p)}（約 ${Math.round(p * 100)}%）`; };
   // 議價：買家出價、還價成功率、向賣家出價成功率（表在 config.js 的 HAGGLE_*）
@@ -202,8 +215,9 @@
   const npcCount = (t) => (t.goal.type === "outfit" ? wornTagCount(t.goal.tag) : t.goal.type === "bargained" ? (S.stats && S.stats.bargained) || 0 : t.goal.tags.reduce((a, tg) => a + (((S.stats && S.stats.boughtTags) || {})[tg] || 0), 0));
   const npcProgress = (t) => Math.min(t.goal.n, npcCount(t) - (t.goal.type === "outfit" ? 0 : (npcState().acc[t.id] || { base: 0 }).base));   // 穿搭是看「現在身上穿的」，不用基準
   const npcPhase = (t) => (npcState().done[t.id] ? "done" : npcState().acc[t.id] ? (npcProgress(t) >= t.goal.n ? "ready" : "active") : "offer");
-  const npcVisible = (t) => S && tutDone() && typeof S.quest === "number" && S.quest >= C.QUESTS.length && S.day >= t.appearDay && npcPhase(t) !== "done";
-  const npcTasks = () => C.NPC_TASKS.filter(npcVisible);
+  const ALL_NPC = () => [...C.NPC_TASKS, ...(C.OUTFIT_TASKS || [])];   // 第一輪任務與第三階段的穿搭任務（穿搭任務有 after：前一個任務完成才出現，不影響林的出現條件）
+  const npcVisible = (t) => S && tutDone() && typeof S.quest === "number" && S.quest >= C.QUESTS.length && S.day >= t.appearDay && npcPhase(t) !== "done" && (!t.after || npcState().done[t.after]);
+  const npcTasks = () => ALL_NPC().filter(npcVisible);
   const npcGoalText = (t) => (t.goal.type === "outfit" ? `穿上 ${t.goal.tag}風格的衣服 ${t.goal.n} 件，再回首頁出發` : t.goal.type === "bargained" ? `社群議價成功 ${t.goal.n} 次` : `買下 ${t.goal.tags.join("或")}風格的衣服 ${t.goal.n} 件`);
   function npcCard() {
     return npcTasks().map((t) => {
@@ -713,7 +727,7 @@
         ${on ? "" : `<button class="btn small alt" data-unkeep="${i.id}" aria-label="放回待售：${esc(i.name)}">放回</button>`}</div>`;
     }).join("");
     const empty = (S.closet || []).length ? "這個分類沒有衣服。" : "私人衣櫃是空的。在待售衣櫃點衣服按「留」，就會放進來。";
-    return `<div class="split"><div class="left"><div class="stage">${sprite(playerLook())}</div><button class="btn alt block" data-strip>全部脫下</button></div>
+    return `<div class="split"><div class="left"><div class="stage">${sprite(playerLook())}</div>${styleLine()}<button class="btn alt block" data-strip>全部脫下</button></div>
       <div class="right"><div class="cats">${tabs}</div><div class="cgrid">${tiles || `<p class="muted empty" style="grid-column:1/-1">${empty}</p>`}</div></div></div>`;
   }
 
@@ -874,14 +888,14 @@
         <div class="btns"><button class="btn main" id="collect-close">關閉</button></div></div></div>`;
     }
     if (modal.type === "npcTask") {
-      const t = C.NPC_TASKS.find((x) => x.id === modal.id), ph = npcPhase(t);
+      const t = ALL_NPC().find((x) => x.id === modal.id), ph = npcPhase(t);
       const body = ph === "ready" ? t.done : t.intro, outing = t.goal.type === "outfit";
       const btns = ph === "offer" ? `<button class="btn alt" id="npct-close">先不要</button><button class="btn main" id="npct-accept">接受</button>`
         : ph === "ready" ? `<button class="btn main" id="npct-claim">${outing ? "出發，領取獎勵" : "領取獎勵"}</button>` : `<button class="btn main" id="npct-close">好</button>`;
       return `<div class="mask"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(t.npc)}" tabindex="-1"><div class="npcmsg"><span class="npcface" style="background-position:${t.face * 50}% 50%" aria-hidden="true"></span><div><h3>${esc(t.npc)}</h3><p>${esc(body)}</p></div></div>
         ${outing && ph === "ready" ? `<div class="outfit-prev">${sprite(playerLook())}</div>` : ""}${outing && ph === "active" ? `<p class="muted">到衣櫃把「私人」裡的衣服穿在角色身上，穿好後回首頁按「出發」。</p>` : ""}
         <div class="kv"><span>${ph === "active" || ph === "ready" ? "進度" : "目標"}</span><span>${ph === "offer" ? esc(npcGoalText(t)) : `${npcProgress(t)}/${t.goal.n}`}</span></div>
-        <div class="kv"><span>獎勵</span><span>衣櫃 +${t.reward.capacity} 格、好感度 +${t.reward.favor || 0}</span></div>
+        <div class="kv"><span>獎勵</span><span>${[t.reward.capacity ? `衣櫃 +${t.reward.capacity} 格` : "", t.reward.money ? `$${t.reward.money}` : "", `好感度 +${t.reward.favor || 0}`].filter(Boolean).join("、")}</span></div>
         <div class="kv"><span>目前好感度</span><span>${favorOf(t.npc)}</span></div>
         <div class="btns">${btns}</div></div></div>`;
     }
@@ -1137,11 +1151,11 @@
     const nd = $("#nextday"); if (nd) nd.onclick = nextDay;
     all("[data-npc]", (b) => b.onclick = () => { modal = { type: "npcTask", id: b.dataset.npc }; render(); });
     const nx2 = $("#npct-close"); if (nx2) nx2.onclick = () => { modal = null; render(); };
-    const na = $("#npct-accept"); if (na) na.onclick = () => { const t = C.NPC_TASKS.find((x) => x.id === modal.id); npcState().acc[t.id] = { base: npcCount(t) }; save(); modal = null; render(); };
+    const na = $("#npct-accept"); if (na) na.onclick = () => { const t = ALL_NPC().find((x) => x.id === modal.id); npcState().acc[t.id] = { base: npcCount(t) }; save(); modal = null; render(); };
     const co = $("#collect-open"); if (co) co.onclick = () => { modal = { type: "collect" }; render(); };
     const cc = $("#collect-close"); if (cc) cc.onclick = () => { modal = null; render(); };
     all("[data-collect-claim]", (b) => b.onclick = () => { const t = b.dataset.collectClaim; if (!collectReady(t)) return; collectState().claimed[t] = true; S.capBonus = (S.capBonus || 0) + C.COLLECT_REWARD_CAP; showToast(`集滿「${t}」：衣櫃 +${C.COLLECT_REWARD_CAP} 格，稱號「${C.COLLECT_TITLE.replace("{tag}", t)}」`); save(); render(); });
-    const nc = $("#npct-claim"); if (nc) nc.onclick = () => { const t = C.NPC_TASKS.find((x) => x.id === modal.id); if (npcPhase(t) === "ready") { npcState().done[t.id] = true; S.capBonus = (S.capBonus || 0) + t.reward.capacity; S.favor[t.npc] = favorOf(t.npc) + (t.reward.favor || 0); save(); } modal = null; render(); };
+    const nc = $("#npct-claim"); if (nc) nc.onclick = () => { const t = ALL_NPC().find((x) => x.id === modal.id); if (npcPhase(t) === "ready") { npcState().done[t.id] = true; S.capBonus = (S.capBonus || 0) + (t.reward.capacity || 0); if (t.reward.money) { S.money += t.reward.money; flashMoney = true; } S.favor = S.favor || {}; S.favor[t.npc] = favorOf(t.npc) + (t.reward.favor || 0); save(); } modal = null; render(); };
     const qm = $("#quest-more"); if (qm) qm.onclick = () => { questOpen = !questOpen; render(); };
     const qg = $("#quest-go"); if (qg) qg.onclick = () => { questGuide = true; render(); };
     const gear = $("#open-settings"); if (gear) gear.onclick = () => { modal = { type: "settings" }; render(); };

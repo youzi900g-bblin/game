@@ -61,6 +61,16 @@ const CONFIG = {
     { id: "elena1", npc: "艾蓮娜", face: 1, appearDay: 5, title: "替艾蓮娜找古著", intro: "我在找帶有古著或優雅風格的衣服。社群上看到的話，幫我買一件。", done: "眼光真好，這件我很喜歡。", goal: { type: "boughtTag", tags: ["vintage", "優雅"], n: 1 }, reward: { capacity: 1, favor: 2 } },
     { id: "yuna1", npc: "由奈", face: 2, appearDay: 7, title: "和由奈出門", intro: "這個週末一起出去玩吧！穿可愛一點的衣服，我們風格才搭。", done: "哇，今天的穿搭好可愛！我們出發吧。", goal: { type: "outfit", tag: "可愛", n: 2 }, reward: { capacity: 1, favor: 2 } },
   ],
+  // ---- 穿搭任務（第三階段第 1 段）：三位 NPC 各一個出門邀約，接在她們各自的第一個任務之後（after）；內容全部為【佔位】，台詞是我擬的草案，可直接改字 ----
+  // 玩法同由奈的出門：到衣櫃把私人衣服穿在角色身上，身上穿著帶該風格標籤的衣服達 n 件，回首頁按「出發」；沒有隨機、不會失敗。獎勵為金錢與好感度（不給衣櫃格數）。
+  OUTFIT_TASKS: [
+    { id: "imma2", after: "imma1", npc: "伊瑪", face: 0, appearDay: 9, title: "和伊瑪逛市集", intro: "週末有個街頭市集，要不要一起去？穿得有街頭感一點，才不會被攤販當成觀光客。", done: "這身可以，走吧，今天我請你喝飲料。", goal: { type: "outfit", tag: "街頭", n: 2 }, reward: { money: 150, favor: 1 } },
+    { id: "elena2", after: "elena1", npc: "艾蓮娜", face: 1, appearDay: 11, title: "陪艾蓮娜看展", intro: "這個週末有一場古物展。陪我去吧，穿得優雅一點，我想讓你見見幾位熟識的收藏家。", done: "很得體。我們進去吧，慢慢看。", goal: { type: "outfit", tag: "優雅", n: 2 }, reward: { money: 150, favor: 1 } },
+    { id: "yuna2", after: "yuna1", npc: "由奈", face: 2, appearDay: 13, title: "和由奈去咖啡廳", intro: "我發現一間很有日系氛圍的咖啡廳。我們穿日系風格去拍照吧！", done: "好好看，這樣拍起來一定很自然。我們出發！", goal: { type: "outfit", tag: "日系", n: 2 }, reward: { money: 150, favor: 1 } },
+  ],
+  // ---- 風格加成：身上穿著同一風格的衣服達 STYLE_MIN 件，且該風格正是本季流行，所有上架衣服的成交機率加 STYLE_BONUS（退燒不扣分）【佔位值】----
+  STYLE_MIN: 2,
+  STYLE_BONUS: 0.05,
   // 教學完成獎勵（基礎價值 200 為【佔位值】）
   TUTORIAL_REWARD: { name: "聖誕毛衣", type: "上衣", tags: ["可愛"], base: 200, color: "#c43a3a" },
   // 瑕疵說明（草案，待使用者確認）：每件瑕疵貨隨機一句
