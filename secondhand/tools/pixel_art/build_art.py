@@ -10,6 +10,7 @@ from characters import A, B, C, D
 import room
 import scenes
 import player
+import furniture
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'art')
 os.makedirs(OUT, exist_ok=True)
@@ -76,3 +77,5 @@ room.build_room(OUT)
 # 其他場景背景（小套房夜晚與整理後、包貨角落、咖啡廳）
 scenes.build_scenes(OUT)
 print('done ->', os.path.abspath(OUT))
+# 家具與裝飾（疊在小套房圖上的透明圖）
+furniture.build_furniture(OUT)

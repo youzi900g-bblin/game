@@ -236,6 +236,15 @@
   // 林（作者彩蛋）：在咖啡廳遇到。三位 NPC 的任務都完成後，首頁出現「咖啡廳」一行，按「出門」進去
   const linAway = () => { const st = linState(); return !!linQuest() && ((st.phase === "active" && !!st.meetDay && S.day < st.meetDay) || (st.phase === "offer" && !!st.nextDay && S.day < st.nextDay)); };   // 約定日之前、上個任務結束後 LIN_GAP_DAYS 天內，林不在咖啡廳
   const linEvent = () => { const q = linQuest(); return !!q && !linAway() && (linState().phase === "offer" || linState().phase === "active"); };
+  // 家具與裝飾：買了就擺在首頁的小套房（疊透明圖），可以收起再擺出來；S.home = { owned: {id:true}, off: {id:true} }
+  const homeState = () => (S.home = S.home || { owned: {}, off: {} });
+  const furnVisible = () => S && tutDone() && typeof S.quest === "number" && S.quest >= C.QUESTS.length;
+  const furnOverlay = () => (furnVisible() ? C.FURNITURE.filter((f) => homeState().owned[f.id] && !homeState().off[f.id]).map((f) => `<img class="furn" src="art/家具_${f.id}.png" alt="${esc(f.name)}" width="832" height="768">`).join("") : "");
+  function furnCard() {
+    if (!furnVisible()) return "";
+    const n = C.FURNITURE.filter((f) => homeState().owned[f.id]).length;
+    return `<div class="tip shipline"><span><b>布置</b>　${n}/${C.FURNITURE.length}</span><button class="btn small" id="furn-open">家具</button></div>`;
+  }
   // 收藏目標（風格收藏）：記下從社群買到過的款式（依款名去重；開場的衣服不算，賣掉也還算），每個風格集滿 COLLECT_N 款可領獎勵與稱號
   const collectState = () => (S.collect = S.collect || { names: {}, claimed: {} });
   const recordCollection = (item) => { if (item && item.tags && item.tags.length) collectState().names[item.name] = item.tags; };
@@ -698,7 +707,7 @@
     const full = totalCount() >= capacity();
     const tidy = S.wardrobe.length <= C.TIDY_AT;
     const roomImg = `<img class="room" src="art/${tidy ? "小套房_整理後" : "小套房背景"}.png" alt="${tidy ? "整理後的小套房" : "小套房"}" width="832" height="768">`;
-    return `${questCard()}${npcCard()}${shipCard()}${collectCard()}${cafeCard()}${roomImg}
+    return `${questCard()}${npcCard()}${shipCard()}${collectCard()}${furnCard()}${cafeCard()}<div class="roomwrap">${roomImg}${furnOverlay()}</div>
       ${trendBar()}
       <div class="win"><h2>${esc(S.player.name)}</h2><div class="body me">
         ${sprite(playerLook())}
@@ -881,6 +890,16 @@
         <div class="kv"><span>市場價</span><span>$${marketPrice(it)}</span></div>
         <p class="muted" style="margin-top:0">現在市場上願意買的價格。標價越接近市場價，成交越快；高出越多，等得越久。目前市場價等於基礎價值，之後會隨流行波動。</p>
         <div class="btns"><button class="btn main" id="close-market">我知道了</button></div></div></div>`;
+    }
+    if (modal.type === "furn") {
+      const hs = homeState();
+      const rows = C.FURNITURE.map((f) => {
+        const own = hs.owned[f.id], on = own && !hs.off[f.id], can = S.money >= f.price;
+        return `<div class="kv"><span>${esc(f.name)}</span>${own ? `<button class="btn small alt" data-furn-toggle="${f.id}">${on ? "收起" : "擺出來"}</button>` : `<button class="btn small main" data-furn-buy="${f.id}" ${can ? "" : "disabled"}>${can ? `買下 $${f.price}` : `$${f.price}　錢不夠`}</button>`}</div>`;
+      }).join("");
+      return `<div class="mask"><div class="sheet" role="dialog" aria-modal="true" aria-label="家具" tabindex="-1"><h3>家具與裝飾</h3>
+        <p class="muted">用賺到的錢布置小套房。買下的會直接擺進首頁的房間。</p>${rows}
+        <div class="btns"><button class="btn main" id="furn-close">關閉</button></div></div></div>`;
     }
     if (modal.type === "collect") {
       const rows = C.STYLE_TAGS.map((t) => {
@@ -1158,6 +1177,10 @@
     all("[data-npc]", (b) => b.onclick = () => { modal = { type: "npcTask", id: b.dataset.npc }; render(); });
     const nx2 = $("#npct-close"); if (nx2) nx2.onclick = () => { modal = null; render(); };
     const na = $("#npct-accept"); if (na) na.onclick = () => { const t = ALL_NPC().find((x) => x.id === modal.id); npcState().acc[t.id] = { base: npcCount(t) }; save(); modal = null; render(); };
+    const fo = $("#furn-open"); if (fo) fo.onclick = () => { modal = { type: "furn" }; render(); };
+    const fc = $("#furn-close"); if (fc) fc.onclick = () => { modal = null; render(); };
+    all("[data-furn-buy]", (b) => b.onclick = () => { const f = C.FURNITURE.find((x) => x.id === b.dataset.furnBuy), hs = homeState(); if (!f || hs.owned[f.id] || S.money < f.price) return; S.money -= f.price; flashMoney = true; hs.owned[f.id] = true; delete hs.off[f.id]; save(); render(); });
+    all("[data-furn-toggle]", (b) => b.onclick = () => { const hs = homeState(), id = b.dataset.furnToggle; if (hs.off[id]) delete hs.off[id]; else hs.off[id] = true; save(); render(); });
     const co = $("#collect-open"); if (co) co.onclick = () => { modal = { type: "collect" }; render(); };
     const cc = $("#collect-close"); if (cc) cc.onclick = () => { modal = null; render(); };
     all("[data-collect-claim]", (b) => b.onclick = () => { const t = b.dataset.collectClaim; if (!collectReady(t)) return; collectState().claimed[t] = true; S.capBonus = (S.capBonus || 0) + C.COLLECT_REWARD_CAP; showToast(`集滿「${t}」：衣櫃 +${C.COLLECT_REWARD_CAP} 格，稱號「${C.COLLECT_TITLE.replace("{tag}", t)}」`); save(); render(); });

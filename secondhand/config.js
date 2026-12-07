@@ -96,6 +96,14 @@ const CONFIG = {
   PRICE_STEP_LARGE: 10,    // 加減按鈕的大步進【佔位值】
   HIGH_PRICE_RATIO: 1.5,   // 標價超過市場價幾倍時顯示「偏高」提示【佔位值】
 
+  // ---- 家具與裝飾（第三階段第 3 段）：用賺到的錢買，買了就擺進首頁的小套房，可以收起再擺出來。名稱與價格全部為【佔位值】；圖在 art/家具_{id}.png（tools/pixel_art/furniture.py）----
+  FURNITURE: [
+    { id: "frame", name: "掛畫", price: 300 },
+    { id: "lamp", name: "落地燈", price: 500 },
+    { id: "table", name: "小圓桌", price: 600 },
+    { id: "beanbag", name: "懶骨頭", price: 800 },
+    { id: "shelf", name: "書架", price: 1000 },
+  ],
   // ---- 奢侈品（第三階段第 2 段；設計：特殊標籤「奢侈品」不參與流行輪替；品牌欄位還沒有，先不做品牌，全部為【佔位】）----
   // 做法：社群偶爾出現的高價款。沿用現有款式的圖，名稱不變，加上特殊標籤「奢侈品」、基礎價值乘 LUXURY_BASE_MULT，只有 LUXURY_NAMES 裡的款式會變成奢侈品。
   SPECIAL_TAGS: ["奢侈品"],   // 不參與流行加成，也不算風格
