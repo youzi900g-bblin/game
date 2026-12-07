@@ -168,12 +168,6 @@ def _bottom(bid, skin=None, cover=False):
         def det(cv):
             for x in list(range(CX-5, CX-1)) + list(range(CX+2, CX+6)): cv.px(x, 38, t['lo'])   # 褲口陰影
         return dict(type='skirt', shorts=True, base=t['base'], fill=diag(t['base'], t['hi'], t['lo'], 30, 0.4), skirt_end=38, flare=0, legL=3, skin_y0=39, detail=det)
-    if bid == 'shorts2':   # 短褲（棉質）：褲口在膝上，比牛仔短褲長兩列；腰帶一列亮邊
-        t = tone('#c4b08a')
-        def det(cv):
-            for x in list(range(CX-5, CX-1)) + list(range(CX+2, CX+6)): cv.px(x, 40, t['lo'])   # 褲口陰影
-            for x in range(CX-4, CX+5): cv.px(x, 30, t['hi'])                                  # 腰帶亮邊
-        return dict(type='skirt', shorts=True, base=t['base'], fill=diag(t['base'], t['hi'], t['lo'], 30, 0.4), skirt_end=40, flare=0, legL=3, skin_y0=41, detail=det)
     if bid == 'brief':   # 黑色內褲：比牛仔短褲更短，露出大腿
         t = tone('#2b2b30')
         def det(cv):
@@ -189,17 +183,17 @@ def _bottom(bid, skin=None, cover=False):
 
 HEADWEAR = ('beret', 'bow', 'cap', 'star', 'beanie')
 SHOES = ('canvas', 'sneaker', 'boot', 'sandal', 'loafer', 'bare')   # bare（赤腳）是脫下鞋子後的樣子
-SOCKS = ('short', 'long', 'stripe', 'knee')
+SOCKS = ('short', 'long', 'stripe')
 JACKETS = {'cardigan': '#c9a98a', 'denim': '#6c8bb3', 'sport': '#4d4f58', 'trench': '#b89a70', 'puffer': '#3a5a8a', 'hoodjk': '#8a8f9a'}   # 配色取自基本款樣板【佔位】
-BAGS = ('cross', 'tote', 'pack', 'shoulder')
-BTYPE = {'brief': 'skirt', 'jeans': 'pants', 'flare': 'pants', 'ripped': 'pants', 'track': 'pants', 'shorts': 'skirt', 'pleat': 'skirt', 'shorts2': 'skirt', 'wide': 'pants'}   # 鞋子的位置依下身是褲子或裙子而不同
+BAGS = ('cross', 'tote', 'pack')
+BTYPE = {'brief': 'skirt', 'jeans': 'pants', 'flare': 'pants', 'ripped': 'pants', 'track': 'pants', 'shorts': 'skirt', 'pleat': 'skirt', 'wide': 'pants'}   # 鞋子的位置依下身是褲子或裙子而不同
 IRIS = {'brown': '#3a2a28', 'blue': '#4a6aa8', 'green': '#4a8a5a', 'violet': '#7a5a9a'}  # 眼珠色【佔位色】
 TOPS = ('white', 'black', 'stripe', 'hoodie', 'tank', 'xmas', 'shirt', 'vest')   # tank（白色吊嘎）是脫下後的內衣，不是創角選項
-BOTTOMS = ('jeans', 'flare', 'ripped', 'shorts', 'track', 'pleat', 'brief', 'shorts2', 'wide')   # brief（黑色內褲）是脫下後的內衣
+BOTTOMS = ('jeans', 'flare', 'ripped', 'shorts', 'track', 'pleat', 'brief', 'wide')   # brief（黑色內褲）是脫下後的內衣
 
 def player(hair_id, skin_id, top='white', bottom='jeans', eyes='normal', mouth='mid', freckles=False, features=True, hw=None, iris='brown', hair_color='darkbrown', hw_color='red',
            shoes='canvas', shoe_color='white', socks=None, sock_color='white', jacket=None, bag=None, bag_color='blue',
-           earring=False, necklace=False, bracelet=False, watch=False):
+           earring=False, necklace=False, bracelet=False):
     sk = H(SKIN_TONES[skin_id]); hs = HAIR[hair_id]; hair = H(HAIR_COLORS[hair_color])
     shade, lip, blush = skin_colors(sk)
     P = dict(body='medium', skin=sk, skin_s=shade, blush=blush, lip=lip,
@@ -215,7 +209,7 @@ def player(hair_id, skin_id, top='white', bottom='jeans', eyes='normal', mouth='
         jfill = (lambda x, y: jt['hi'] if x >= CX+3 else jt['base']) if jacket == 'puffer' else _torso_fill(jf)   # 羽絨外套：絎縫圖案優先於陰影，只在右側兩欄加亮色
         P['jacket'] = dict(kind=jacket, fill=jfill, sfill=_sleeve_fill(jt), **jt)
     if bag: P['bag'] = dict(kind=bag, **tone(HW_COLORS[bag_color]))
-    P['jewel'] = dict(earring=earring, necklace=necklace, bracelet=bracelet, watch=watch)
+    P['jewel'] = dict(earring=earring, necklace=necklace, bracelet=bracelet)
     P.update(_top(top, sk, shade))
     return P
 
@@ -268,7 +262,7 @@ def face_data():
 # 順序與 engine.build 的繪製順序一致，所以疊出來的結果與整張重畫逐格相同（有比對測試）。
 Z = {'hair_back': 10, 'legs': 20, 'pants': 20, 'socks': 21, 'shoes': 22, 'skirt': 23,
      'hood': 30, 'jhood': 31, 'hood_over': 56, 'arms': 40, 'torso': 50, 'neck': 60, 'tank_neck': 62, 'face': 70, 'hair_front': 80, 'headwear': 90, 'pants_over': 24,
-     'bag_back': 15, 'jarms': 45, 'bracelet': 47, 'watch': 48, 'jacket': 55, 'bag_front': 57, 'necklace': 65, 'earring': 85}
+     'bag_back': 15, 'jarms': 45, 'bracelet': 47, 'jacket': 55, 'bag_front': 57, 'necklace': 65, 'earring': 85}
 # 可換色的色名 → 標記色（引擎跑一遍後，由標記色反查是哪個色名；邊線色由標記色推得）
 MARK = {'skin': (251, 1, 3), 'skin_s': (251, 7, 9), 'hair': (3, 251, 1), 'hair_hi': (9, 251, 7),
         'hw': (250, 250, 3), 'hw_hi': (250, 250, 9), 'hw_lo': (250, 250, 15),
@@ -287,7 +281,7 @@ def _spec_table():
 
 def _marked(hair_id, top, bottom, hw=None, shoes='canvas', socks=None, jacket=None, bag=None, cover=False):
     P = player(hair_id, 's1', top, bottom, features=False, hw=hw, shoes=shoes, socks=socks, jacket=jacket, bag=bag,
-               earring=True, necklace=True, bracelet=True, watch=True)
+               earring=True, necklace=True, bracelet=True)
     P.update(skin=MARK['skin'], skin_s=MARK['skin_s'], hair=MARK['hair'], hair_hi=MARK['hair_hi'],
              shoe=MARK['shoe'], shoe_hi=MARK['shoe_lo'])
     P['bottom'] = _bottom(bottom, MARK['skin'], cover)   # 破洞牛仔褲的破洞用膚色，要用色名標記
@@ -334,7 +328,7 @@ def layer_data():
     for k in SOCKS: L['socks:'+k] = _layers(_marked('bob', 'white', 'pleat', socks=k), ('socks',))
     for k in JACKETS: L['jacket:'+k] = _layers(_marked('bob', 'white', 'jeans', jacket=k), ('jhood', 'jarms', 'jacket'))
     for k in BAGS: L['bag:'+k] = _layers(_marked('bob', 'white', 'jeans', bag=k), ('bag_back', 'bag_front'))
-    for k in ('earring', 'necklace', 'bracelet', 'watch'): L['jewel:'+k] = _layers(_marked('bob', 'white', 'jeans'), (k,))
+    for k in ('earring', 'necklace', 'bracelet'): L['jewel:'+k] = _layers(_marked('bob', 'white', 'jeans'), (k,))
     for k in HEADWEAR: L['hw:'+k] = _layers(_marked('bob', 'white', 'jeans', hw=k), ('headwear',))
     pal = dict(skin={}, hair={}, hw={}, item={})
     for s_, hexc in SKIN_TONES.items():

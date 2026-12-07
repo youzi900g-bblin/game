@@ -126,7 +126,7 @@ const CONFIG = {
   BOTTOMS: [
     { id: "jeans", name: "直筒牛仔褲" }, { id: "flare", name: "喇叭牛仔褲" }, { id: "ripped", name: "破洞牛仔褲" }, { id: "shorts", name: "牛仔短褲" },
     { id: "track", name: "運動長褲" }, { id: "pleat", name: "百褶裙" },
-    { id: "shorts2", name: "短褲", draft: true }, { id: "wide", name: "寬褲", draft: true },
+    { id: "wide", name: "寬褲", draft: true },
   ],
   EYES: [{ id: "closed", name: "瞇眼" }, { id: "normal", name: "一般" }, { id: "big", name: "大眼" }],
   MOUTHS: [{ id: "small", name: "小嘴" }, { id: "mid", name: "一般" }, { id: "wide", name: "大嘴" }],
@@ -135,16 +135,15 @@ const CONFIG = {
   // 隨機名字用的名單【佔位】，每個不超過 8 字
   RANDOM_NAMES: ["小雨", "小晴", "阿橘", "小米", "糖糖", "心心", "小柚", "莓莓", "芝芝", "嘟嘟", "小布", "阿福", "柚子", "小滿", "圓圓", "小棠", "咪咪", "阿秋", "小暖", "豆豆"],
   SHOES: [{ id: "canvas", name: "帆布鞋" }, { id: "sneaker", name: "運動鞋" }, { id: "boot", name: "短靴" }, { id: "sandal", name: "涼鞋" }, { id: "loafer", name: "樂福鞋", draft: true }],
-  SOCKS: [{ id: "none", name: "無" }, { id: "short", name: "短襪" }, { id: "long", name: "長襪" }, { id: "stripe", name: "條紋襪" }, { id: "knee", name: "及膝襪", draft: true }],
+  SOCKS: [{ id: "none", name: "無" }, { id: "short", name: "短襪" }, { id: "long", name: "長襪" }, { id: "stripe", name: "條紋襪" }],
   JACKETS: [{ id: "none", name: "無" }, { id: "cardigan", name: "針織開襟衫" }, { id: "denim", name: "牛仔外套" }, { id: "sport", name: "運動外套" }, { id: "trench", name: "風衣", draft: true }, { id: "puffer", name: "羽絨外套", draft: true }, { id: "hoodjk", name: "連帽外套", draft: true }],
-  BAGS: [{ id: "none", name: "無" }, { id: "cross", name: "斜背包" }, { id: "tote", name: "托特包" }, { id: "pack", name: "後背包" }, { id: "shoulder", name: "肩背包", draft: true }],
+  BAGS: [{ id: "none", name: "無" }, { id: "cross", name: "斜背包" }, { id: "tote", name: "托特包" }, { id: "pack", name: "後背包" }],
   ONOFF: [{ id: "off", name: "無" }, { id: "on", name: "有" }],
-  WATCH: [{ id: "off", name: "無" }, { id: "on", name: "手錶", draft: true }],   // 只有草稿選項：沒開 ?draft 時整個欄位不顯示
   GLASSES: [{ id: "none", name: "無" }, { id: "round", name: "棕圓框" }, { id: "square", name: "黑方框" }, { id: "rimless", name: "無框" }, { id: "gold", name: "金絲" }, { id: "pink", name: "粉框" }, { id: "sun", name: "墨鏡" }],
   FRECKLES: [{ id: "off", name: "無" }, { id: "on", name: "有" }],
   DEFAULT_LOOK: { top: "white", bottom: "jeans", eyes: "normal", mouth: "mid", freckles: "off", headwear: "none", iris: "brown", glasses: "none", hairColor: "darkbrown", headwearColor: "red",
     shoes: "canvas", shoesColor: "white", socks: "none", socksColor: "white", jacket: "none", bag: "none", bagColor: "blue",
-    earring: "off", necklace: "off", bracelet: "off", watch: "off" },
+    earring: "off", necklace: "off", bracelet: "off" },
   // 膚色：選鈕的顏色，要與 tools/pixel_art/player.py 的 SKIN_TONES 一致【佔位值】（深棕 #8a5838 為文件標準色，其餘為佔位）
   // 玩家圖由 tools/pixel_art/player.py 產生；髮色與預設服裝也定義在那裡（皆為佔位）
   SKIN_TONES: [
@@ -197,7 +196,7 @@ const CONFIG = {
   // 創角選的衣物會成為開場衣櫃的前幾件（上衣、下身、外套、鞋子、包包；選「無」就不產生），其餘用基本款補滿【佔位】
   // 沒有對應基本款樣板的款式，基礎價值與標籤沿用同類型的第一個樣板；顏色用 PICK_COLORS，鞋與包用創角選的顏色
   PICK_FALLBACK: { 上衣: "白 T 恤", 下身: "直筒牛仔褲", 外套: "針織開襟衫", 鞋子: "帆布鞋" },
-  PICK_COLORS: { flare: "#5f7fa8", ripped: "#5f7fa8", shorts: "#6c8bb3", sport: "#4d4f58", shirt: "#b8d0e8", vest: "#7d8f6a", shorts2: "#c4b08a", wide: "#8c8272", trench: "#b89a70", puffer: "#3a5a8a", hoodjk: "#8a8f9a" },
+  PICK_COLORS: { flare: "#5f7fa8", ripped: "#5f7fa8", shorts: "#6c8bb3", sport: "#4d4f58", shirt: "#b8d0e8", vest: "#7d8f6a", wide: "#8c8272", trench: "#b89a70", puffer: "#3a5a8a", hoodjk: "#8a8f9a" },
   BAG_BASE: 200,           // 包包的基礎價值【佔位值】，目前還沒有包包的基本款樣板
   // ---- 社群收貨（第二階段第 1 段，全部為【佔位值】）----
   // 貨源＝目前所有（已通過的）款式，之後新增款式會自動進貨源

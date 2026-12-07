@@ -273,12 +273,10 @@ def build(P,want_log=False):
             cv.L='socks'
             so=P.get('socks')
             if so:   # 玩家用的襪子（只在穿裙子時看得到）：short 到腳踝、long 到膝下、stripe 為長襪加橫條
-                y0={'short':46,'long':40,'stripe':40,'knee':38}[so['kind']]
+                y0={'short':46,'long':40,'stripe':40}[so['kind']]
                 fl=(lambda x,y: so['lo'] if (y%2==0) else so['base']) if so['kind']=='stripe' else so['base']
                 cv.paint(rows_mask({y:(x0,x1) for y in range(y0,49)}),fl,base=so['base'])
                 for x in range(x0,x1+1): cv.px(x,y0,so['lo'])
-                if so['kind']=='knee':   # 及膝襪：襪口兩列
-                    for x in range(x0,x1+1): cv.px(x,y0+1,so['lo'])
             if bt.get('sock'):
                 cv.paint(rows_mask({y:(x0,x1) for y in range(bt['sock_y0'],49)}),bt['sock'],base=bt['sock'],outline=True)
                 for x in range(x0,x1+1): cv.px(x,bt['sock_y0'],bt['sock_hi'])
@@ -337,10 +335,6 @@ def build(P,want_log=False):
     if P.get('jewel',{}).get('bracelet'):
         for side in (-1,1):
             for (x,y) in arm_cells(side,31,31): cv.px(x,y,H('#e0b040'))
-    cv.L='watch'
-    if P.get('jewel',{}).get('watch'):   # 手錶：戴在左手腕，錶面一列（銀）、錶帶一列（深棕）
-        for (x,y) in arm_cells(-1,30,30): cv.px(x,y,H('#d8dce4'))
-        for (x,y) in arm_cells(-1,31,31): cv.px(x,y,H('#3a2e2a'))
     # --- torso
     cv.L='torso'
     tb=P['top']; hem=P['torso_hem']
@@ -401,10 +395,6 @@ def build(P,want_log=False):
             cv.px(CX+6,30,bg['lo']); cv.px(CX+9,30,bg['lo'])
             cv.paint(rows_mask({y:(CX+5,CX+10) for y in range(31,40)}),bg['base'],base=bg['base'])
             for x in range(CX+5,CX+11): cv.px(x,31,bg['hi']); cv.px(x,39,bg['lo'])
-        elif k=='shoulder':   # 肩背包：單條背帶由右肩直直垂下，接上腋下的橫向包身（上緣包蓋亮色、下一排暗色）
-            for y in range(18,28): cv.px(CX+3,y,bg['lo']); cv.px(CX+4,y,bg['lo'])
-            cv.paint(rows_mask({y:(CX+2,CX+9) for y in range(28,34)}),bg['base'],base=bg['base'])
-            for x in range(CX+2,CX+10): cv.px(x,28,bg['hi']); cv.px(x,29,bg['lo'])
         elif k=='pack':   # 後背包的肩帶：從肩頭越過手臂與身體的交界，沿身側下垂（上寬下窄），在腋下轉向身後
             for sd in (-1,1):   # 肩帶：自動加邊線與肩膀、背包、衣服分開；中間是包包的顏色，外緣與下端有暗部
                 m={(CX+sd*dx,y) for y in range(18,26) for dx in (3,4,5)}|{(CX+sd*dx,y) for y in (26,27) for dx in (4,5)}

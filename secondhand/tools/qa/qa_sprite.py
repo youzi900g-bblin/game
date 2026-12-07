@@ -14,12 +14,12 @@ for _ in range(300):
     hc = random.choice(list(p.HAIR_COLORS)); hwc = random.choice(list(p.HW_COLORS))
     sh = random.choice(p.SHOES); shc = random.choice(list(p.HW_COLORS)); so = random.choice([None] + list(p.SOCKS)); soc = random.choice(list(p.HW_COLORS))
     jk = random.choice([None] + list(p.JACKETS)); bg = random.choice([None] + list(p.BAGS)); bgc = random.choice(list(p.HW_COLORS))
-    jw = [k for k in ('earring', 'necklace', 'bracelet', 'watch') if random.random() < .5]
+    jw = [k for k in ('earring', 'necklace', 'bracelet') if random.random() < .5]
     g = build(p.player(h, s, t, b, e, m, f, hw=hw, iris=ir, hair_color=hc, hw_color=hwc, shoes=sh, shoe_color=shc, socks=so, sock_color=soc,
-                       jacket=jk, bag=bg, bag_color=bgc, earring='earring' in jw, necklace='necklace' in jw, bracelet='bracelet' in jw, watch='watch' in jw))
+                       jacket=jk, bag=bg, bag_color=bgc, earring='earring' in jw, necklace='necklace' in jw, bracelet='bracelet' in jw))
     out.append(dict(look=dict(hair=h, skin=s, top=t, bottom=b, eyes=e, mouth=m, freckles='on' if f else 'off', headwear=hw or 'none', iris=ir, glasses='none',
                               hairColor=hc, headwearColor=hwc, shoes=sh, shoesColor=shc, socks=so or 'none', socksColor=soc, jacket=jk or 'none',
                               bag=bg or 'none', bagColor=bgc, earring='on' if 'earring' in jw else 'off', necklace='on' if 'necklace' in jw else 'off',
-                              bracelet='on' if 'bracelet' in jw else 'off', watch='on' if 'watch' in jw else 'off'),
+                              bracelet='on' if 'bracelet' in jw else 'off'),
                     grid=[['%02x%02x%02x' % tuple(c) if c else '' for c in row] for row in g]))
 json.dump(out, open(sys.argv[1], 'w'))
