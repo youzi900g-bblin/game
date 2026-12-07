@@ -216,6 +216,17 @@
   // 林（作者彩蛋）：在咖啡廳遇到。三位 NPC 的任務都完成後，首頁出現「咖啡廳」一行，按「出門」進去
   const linAway = () => { const st = linState(); return !!linQuest() && ((st.phase === "active" && !!st.meetDay && S.day < st.meetDay) || (st.phase === "offer" && !!st.nextDay && S.day < st.nextDay)); };   // 約定日之前、上個任務結束後 LIN_GAP_DAYS 天內，林不在咖啡廳
   const linEvent = () => { const q = linQuest(); return !!q && !linAway() && (linState().phase === "offer" || linState().phase === "active"); };
+  // 收藏目標（風格收藏）：記下從社群買到過的款式（依款名去重；開場的衣服不算，賣掉也還算），每個風格集滿 COLLECT_N 款可領獎勵與稱號
+  const collectState = () => (S.collect = S.collect || { names: {}, claimed: {} });
+  const recordCollection = (item) => { if (item && item.tags && item.tags.length) collectState().names[item.name] = item.tags; };
+  const collectCount = (tag) => Object.values(collectState().names).filter((t) => t.includes(tag)).length;
+  const collectReady = (tag) => !collectState().claimed[tag] && collectCount(tag) >= C.COLLECT_N;
+  const collectTitles = () => C.STYLE_TAGS.filter((t) => collectState().claimed[t]).map((t) => C.COLLECT_TITLE.replace("{tag}", t));
+  function collectCard() {
+    if (!S || !tutDone() || typeof S.quest !== "number" || S.quest < C.QUESTS.length) return "";
+    const done = C.STYLE_TAGS.filter((t) => collectState().claimed[t]).length, ready = C.STYLE_TAGS.filter(collectReady).length;
+    return `<div class="tip shipline"><span><b>收藏</b>　${done}/${C.STYLE_TAGS.length}${ready ? "　可領取" : ""}</span><button class="btn small" id="collect-open">看收藏</button></div>`;
+  }
   function cafeCard() {
     if (!linVisible()) return "";
     const st = linState(), hint = linEvent() ? "　有人在那裡" : linAway() && st.phase === "active" ? `　約好第 ${st.meetDay} 天` : "";
@@ -247,7 +258,7 @@
     if (!o || S.money < price || totalCount() >= capacity()) return;
     S.money -= price; flashMoney = true;
     const bought = { ...o.item, id: nextItemId(), cost: price };
-    S.wardrobe.push(bought);
+    S.wardrobe.push(bought); recordCollection(bought);
     so.offers = so.offers.filter((x) => x.oid !== oid);
     S.stats = S.stats || { sold: 0 }; S.stats.bought = (S.stats.bought || 0) + 1;
     S.stats.boughtTags = S.stats.boughtTags || {}; (bought.tags || []).forEach((t) => { S.stats.boughtTags[t] = (S.stats.boughtTags[t] || 0) + 1; });
@@ -667,7 +678,7 @@
     const full = totalCount() >= capacity();
     const tidy = S.wardrobe.length <= C.TIDY_AT;
     const roomImg = `<img class="room" src="art/${tidy ? "小套房_整理後" : "小套房背景"}.png" alt="${tidy ? "整理後的小套房" : "小套房"}" width="832" height="768">`;
-    return `${questCard()}${npcCard()}${shipCard()}${cafeCard()}${roomImg}
+    return `${questCard()}${npcCard()}${shipCard()}${collectCard()}${cafeCard()}${roomImg}
       ${trendBar()}
       <div class="win"><h2>${esc(S.player.name)}</h2><div class="body me">
         ${sprite(playerLook())}
@@ -850,6 +861,17 @@
         <div class="kv"><span>市場價</span><span>$${marketPrice(it)}</span></div>
         <p class="muted" style="margin-top:0">現在市場上願意買的價格。標價越接近市場價，成交越快；高出越多，等得越久。目前市場價等於基礎價值，之後會隨流行波動。</p>
         <div class="btns"><button class="btn main" id="close-market">我知道了</button></div></div></div>`;
+    }
+    if (modal.type === "collect") {
+      const rows = C.STYLE_TAGS.map((t) => {
+        const n = collectCount(t), got = collectState().claimed[t], ok = collectReady(t);
+        return `<div class="kv"><span>${esc(t)}　${Math.min(n, C.COLLECT_N)}/${C.COLLECT_N}</span>${got ? '<span class="money-up">已完成</span>' : ok ? `<button class="btn small main" data-collect-claim="${esc(t)}">領取 衣櫃 +${C.COLLECT_REWARD_CAP} 格</button>` : '<span class="muted">收集中</span>'}</div>`;
+      }).join("");
+      const titles = collectTitles();
+      return `<div class="mask"><div class="sheet" role="dialog" aria-modal="true" aria-label="收藏" tabindex="-1"><h3>風格收藏</h3>
+        <p class="muted">從社群買到不同款式的衣服，集滿 ${C.COLLECT_N} 款同一個風格就能領獎勵與稱號（同一款只算一次，賣掉也算，開場的衣服不算）。</p>${rows}
+        <div class="kv"><span>稱號</span><span>${titles.length ? esc(titles.join("、")) : "尚無"}</span></div>
+        <div class="btns"><button class="btn main" id="collect-close">關閉</button></div></div></div>`;
     }
     if (modal.type === "npcTask") {
       const t = C.NPC_TASKS.find((x) => x.id === modal.id), ph = npcPhase(t);
@@ -1116,6 +1138,9 @@
     all("[data-npc]", (b) => b.onclick = () => { modal = { type: "npcTask", id: b.dataset.npc }; render(); });
     const nx2 = $("#npct-close"); if (nx2) nx2.onclick = () => { modal = null; render(); };
     const na = $("#npct-accept"); if (na) na.onclick = () => { const t = C.NPC_TASKS.find((x) => x.id === modal.id); npcState().acc[t.id] = { base: npcCount(t) }; save(); modal = null; render(); };
+    const co = $("#collect-open"); if (co) co.onclick = () => { modal = { type: "collect" }; render(); };
+    const cc = $("#collect-close"); if (cc) cc.onclick = () => { modal = null; render(); };
+    all("[data-collect-claim]", (b) => b.onclick = () => { const t = b.dataset.collectClaim; if (!collectReady(t)) return; collectState().claimed[t] = true; S.capBonus = (S.capBonus || 0) + C.COLLECT_REWARD_CAP; showToast(`集滿「${t}」：衣櫃 +${C.COLLECT_REWARD_CAP} 格，稱號「${C.COLLECT_TITLE.replace("{tag}", t)}」`); save(); render(); });
     const nc = $("#npct-claim"); if (nc) nc.onclick = () => { const t = C.NPC_TASKS.find((x) => x.id === modal.id); if (npcPhase(t) === "ready") { npcState().done[t.id] = true; S.capBonus = (S.capBonus || 0) + t.reward.capacity; S.favor[t.npc] = favorOf(t.npc) + (t.reward.favor || 0); save(); } modal = null; render(); };
     const qm = $("#quest-more"); if (qm) qm.onclick = () => { questOpen = !questOpen; render(); };
     const qg = $("#quest-go"); if (qg) qg.onclick = () => { questGuide = true; render(); };
