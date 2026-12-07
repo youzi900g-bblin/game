@@ -166,6 +166,12 @@ def draw_shoes(cv,P,x0,x1,pants=False):
         for x in range(x0,x1+1): cv.px(x,44,hi)                       # 上緣反摺
         for x in range(x0-1,x1+2): cv.px(x,50,hi)                     # 鞋跟與厚底（深色兩列）
         cv.px(x0-1,51,hi); cv.px(x1+1,51,hi)                          # 鞋跟兩角
+    elif st=='martin':   # 馬汀靴：靴筒到腳踝上方、圓頭、鞋帶一格一格往上（亮色與鞋色相間）、兩列厚鞋底（暗色）
+        cv.paint(rows_mask({y:(x0,x1) for y in range(45,49)}),sh,base=sh)
+        cv.paint(rows_mask({49:(x0-1,x1+1),50:(x0-1,x1+1),51:(x0-1,x1+1)}),sh,base=sh)
+        for x in range(x0-1,x1+2): cv.px(x,50,hi); cv.px(x,51,hi)    # 厚鞋底（暗色兩列）
+        for y in range(45,50):                                         # 鞋帶：中間一欄，白色與鞋色相間
+            if y%2==1: cv.px((x0+x1)//2,y,wh)
     elif st=='sandal':   # 涼鞋（橫向分層，正面看橫帶與鞋面之間不相連）：最上一條橫帶、一列皮膚（最後畫，不被邊線蓋掉）、兩列鞋面、一列鞋底
         cv.paint(rows_mask({51:(x0-1,x1+1)}),sh,base=sh)                                   # 鞋底
         for x in range(x0-1,x1+2): cv.px(x,51,hi) if (x-x0)%2==0 else None                 # 鞋底花紋
@@ -343,7 +349,7 @@ def build(P,want_log=False):
     if 'detail' in P: P['detail'](cv,tw,hem)
     if jk:
         cv.L='jacket'
-        kd=jk['kind']; h2=30+{'cardigan':3,'denim':1,'sport':2,'trench':11,'puffer':4,'hoodjk':2}[kd]
+        kd=jk['kind']; h2=30+{'cardigan':3,'denim':1,'sport':2,'trench':11,'puffer':4,'hoodjk':2,'leather':1,'blazer':3}[kd]
         if kd=='cardigan':   # 開襟：中間 3 格露出裡面的上衣
             cv.paint(rows_mask({y:(CX-tw,CX-2) for y in range(19,h2+1)}),(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19)),base=jk['base'])
             cv.paint(rows_mask({y:(CX+2,CX+tw) for y in range(19,h2+1)}),(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19)),base=jk['base'])
@@ -354,6 +360,19 @@ def build(P,want_log=False):
             for i in range(3): cv.px(CX-3+i,20+i,jk['lo']); cv.px(CX+3-i,20+i,jk['lo'])   # 翻領
             for x in range(CX-tw,CX+tw+1): cv.px(x,30,jk['lo'])                            # 腰帶
             for x in range(CX-tw-2,CX+tw+3): cv.px(x,h2,jk['lo'])
+        elif kd=='blazer':   # 西裝外套：V 領露出裡面的上衣（第 19 到 24 列由 3 格收到 1 格）、翻領兩道斜線、一顆釦子、下擺陰影
+            jf=(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19))
+            cv.paint(rows_mask({y:(CX-tw,CX-1-max(0,(25-y)//2)) for y in range(19,h2+1)}),jf,base=jk['base'])
+            cv.paint(rows_mask({y:(CX+1+max(0,(25-y)//2),CX+tw) for y in range(19,h2+1)}),jf,base=jk['base'])
+            for y in range(25,h2+1): cv.px(CX,y,jk['lo'])                                  # 前襟交疊
+            for i in range(4): cv.px(CX-4+i,19+i,jk['lo']); cv.px(CX+4-i,19+i,jk['lo'])   # 翻領
+            cv.px(CX,28,jk['hi'])                                                          # 釦子
+            for x in range(CX-tw,CX+tw+1): cv.px(x,h2,jk['lo'])
+        elif kd=='leather':   # 皮夾克：拉鍊偏右一欄、翻領兩道斜線、腰帶一列；皮革保留高光
+            cv.paint(rows_mask({y:(CX-tw,CX+tw) for y in range(19,h2+1)}),(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19)),base=jk['base'])
+            for y in range(22,h2+1): cv.px(CX+1,y,jk['hi'])                                # 拉鍊
+            for i in range(3): cv.px(CX-3+i,19+i,jk['lo']); cv.px(CX+3-i,19+i,jk['lo'])   # 翻領
+            for x in range(CX-tw,CX+tw+1): cv.px(x,h2,jk['lo'])                           # 腰帶
         else:
             cv.paint(rows_mask({y:(CX-tw,CX+tw) for y in range(19,h2+1)}),(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19)),base=jk['base'])
             for y in range(19,h2+1): cv.px(CX,y,jk['lo'])

@@ -126,7 +126,7 @@ const CONFIG = {
   BOTTOMS: [
     { id: "jeans", name: "直筒牛仔褲", tags: ["極簡"] }, { id: "flare", name: "喇叭牛仔褲", tags: ["vintage", "Y2K"] }, { id: "ripped", name: "破洞牛仔褲", tags: ["街頭", "Y2K"] }, { id: "shorts", name: "牛仔短褲", tags: ["街頭"] },
     { id: "track", name: "運動長褲", tags: ["運動"] }, { id: "pleat", name: "百褶裙", tags: ["可愛", "日系"] },
-    { id: "wide", name: "寬褲", tags: ["韓系", "極簡"] },
+    { id: "wide", name: "寬褲", tags: ["韓系", "極簡"] }, { id: "longskirt", name: "長裙", tags: ["vintage", "優雅"] },
   ],
   EYES: [{ id: "closed", name: "瞇眼" }, { id: "normal", name: "一般" }, { id: "big", name: "大眼" }],
   MOUTHS: [{ id: "small", name: "小嘴" }, { id: "mid", name: "一般" }, { id: "wide", name: "大嘴" }],
@@ -134,9 +134,9 @@ const CONFIG = {
   HEADWEAR: [{ id: "none", name: "無" }, { id: "beret", name: "貝雷帽", tags: ["vintage", "優雅"] }, { id: "bow", name: "蝴蝶結", tags: ["可愛"] }, { id: "cap", name: "網帽", tags: ["街頭"] }, { id: "star", name: "星星髮夾", tags: ["可愛", "Y2K"] }, { id: "beanie", name: "毛帽", tags: ["街頭", "韓系"] }],
   // 隨機名字用的名單【佔位】，每個不超過 8 字
   RANDOM_NAMES: ["小雨", "小晴", "阿橘", "小米", "糖糖", "心心", "小柚", "莓莓", "芝芝", "嘟嘟", "小布", "阿福", "柚子", "小滿", "圓圓", "小棠", "咪咪", "阿秋", "小暖", "豆豆"],
-  SHOES: [{ id: "canvas", name: "帆布鞋", tags: ["日系", "極簡"] }, { id: "sneaker", name: "運動鞋", tags: ["運動"] }, { id: "boot", name: "短靴", tags: ["哥德", "vintage"] }, { id: "sandal", name: "涼鞋", tags: ["極簡"] }, { id: "loafer", name: "樂福鞋", tags: ["vintage", "優雅"] }],
+  SHOES: [{ id: "canvas", name: "帆布鞋", tags: ["日系", "極簡"] }, { id: "sneaker", name: "運動鞋", tags: ["運動"] }, { id: "boot", name: "短靴", tags: ["哥德", "vintage"] }, { id: "sandal", name: "涼鞋", tags: ["極簡"] }, { id: "loafer", name: "樂福鞋", tags: ["vintage", "優雅"] }, { id: "martin", name: "馬汀靴", tags: ["哥德", "vintage"] }],
   SOCKS: [{ id: "none", name: "無" }, { id: "short", name: "短襪", tags: ["運動"] }, { id: "long", name: "長襪", tags: ["可愛", "日系"] }, { id: "stripe", name: "條紋襪", tags: ["可愛", "Y2K"] }],
-  JACKETS: [{ id: "none", name: "無" }, { id: "cardigan", name: "針織開襟衫", tags: ["優雅", "日系"] }, { id: "denim", name: "牛仔外套", tags: ["vintage", "街頭"] }, { id: "sport", name: "運動外套", tags: ["運動"] }, { id: "trench", name: "風衣", tags: ["優雅", "vintage"] }, { id: "puffer", name: "羽絨外套", tags: ["街頭"] }, { id: "hoodjk", name: "連帽外套", tags: ["街頭", "運動"] }],
+  JACKETS: [{ id: "none", name: "無" }, { id: "cardigan", name: "針織開襟衫", tags: ["優雅", "日系"] }, { id: "denim", name: "牛仔外套", tags: ["vintage", "街頭"] }, { id: "sport", name: "運動外套", tags: ["運動"] }, { id: "trench", name: "風衣", tags: ["優雅", "vintage"] }, { id: "puffer", name: "羽絨外套", tags: ["街頭"] }, { id: "hoodjk", name: "連帽外套", tags: ["街頭", "運動"] }, { id: "leather", name: "皮夾克", tags: ["哥德", "街頭"] }, { id: "blazer", name: "西裝外套", tags: ["韓系", "優雅"] }],
   BAGS: [{ id: "none", name: "無" }, { id: "cross", name: "斜背包", tags: ["街頭"] }, { id: "tote", name: "托特包", tags: ["極簡", "日系"] }, { id: "pack", name: "後背包", tags: ["運動"] }],
   ONOFF: [{ id: "off", name: "無" }, { id: "on", name: "有" }],
   GLASSES: [{ id: "none", name: "無" }, { id: "round", name: "棕圓框", tags: ["vintage", "日系"] }, { id: "square", name: "黑方框", tags: ["極簡"] }, { id: "rimless", name: "無框", tags: ["極簡"] }, { id: "gold", name: "金絲", tags: ["優雅", "vintage"] }, { id: "pink", name: "粉框", tags: ["可愛", "Y2K"] }, { id: "sun", name: "墨鏡", tags: ["Y2K", "街頭"] }],
@@ -207,7 +207,7 @@ const CONFIG = {
   // 創角選的衣物會成為開場衣櫃的前幾件（上衣、下身、外套、鞋子、包包；選「無」就不產生），其餘用基本款補滿【佔位】
   // 沒有對應基本款樣板的款式，基礎價值與標籤沿用同類型的第一個樣板；顏色用 PICK_COLORS，鞋與包用創角選的顏色
   PICK_FALLBACK: { 上衣: "白 T 恤", 下身: "直筒牛仔褲", 外套: "針織開襟衫", 鞋子: "帆布鞋" },
-  PICK_COLORS: { flare: "#5f7fa8", ripped: "#5f7fa8", shorts: "#6c8bb3", sport: "#4d4f58", shirt: "#b8d0e8", vest: "#7d8f6a", wide: "#8c8272", trench: "#b89a70", puffer: "#3a5a8a", hoodjk: "#8a8f9a" },
+  PICK_COLORS: { flare: "#5f7fa8", ripped: "#5f7fa8", shorts: "#6c8bb3", sport: "#4d4f58", shirt: "#b8d0e8", vest: "#7d8f6a", wide: "#8c8272", trench: "#b89a70", puffer: "#3a5a8a", hoodjk: "#8a8f9a", leather: "#3a3036", blazer: "#4a4e66", longskirt: "#8a6a4a" },
   ACC_BASE: 200,           // 配件（頭飾、眼鏡、襪子、飾品）的基礎價值【佔位值】；標籤先留空【佔位】
   JEWELS: [{ id: "earring", name: "耳環", tags: ["優雅"] }, { id: "necklace", name: "項鍊", tags: ["優雅"] }, { id: "bracelet", name: "手環", tags: ["Y2K"] }],   // 飾品：社群買得到，id 對應角色圖層 jewel:*
   BAG_BASE: 200,           // 包包的基礎價值【佔位值】，目前還沒有包包的基本款樣板

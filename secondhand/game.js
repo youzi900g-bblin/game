@@ -391,7 +391,7 @@
     const pal = { ...F.pal.skin[q.skin], ...F.pal.hair[hairColor], ...F.pal.hw[q.headwearColor],
       shoe: sc.base, shoe_lo: sc.lo, sock: it(q.socksColor).base, sock_lo: it(q.socksColor).lo, bag: bc.base, bag_hi: bc.hi, bag_lo: bc.lo };
     const bt = F.pal.btype[q.bottom];
-    const over = bt === "pants" && (q.bottom === "flare" || q.shoes === "boot"); // 喇叭褲與穿短靴的長褲，褲口蓋住鞋子
+    const over = bt === "pants" && (q.bottom === "flare" || q.shoes === "boot" || q.shoes === "martin"); // 喇叭褲與穿短靴、馬汀靴的長褲，褲口蓋住鞋子
     const resolve = (spec) => {
       if (spec[0] === "#") return spec;
       const [role, op] = spec.split(":"), c = rgb(pal[role]);

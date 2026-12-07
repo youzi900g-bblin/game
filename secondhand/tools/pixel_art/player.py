@@ -174,6 +174,11 @@ def _bottom(bid, skin=None, cover=False):
             for x in list(range(CX-5, CX-1)) + list(range(CX+2, CX+6)): cv.px(x, 35, t['lo'])   # 褲口陰影
             for x in range(CX-4, CX+5): cv.px(x, 30, t['hi'])                                  # 腰帶亮邊
         return dict(type='skirt', shorts=True, base=t['base'], fill=lambda x, y: t['hi'] if (x - CX) >= 2 else t['base'], skirt_end=35, flare=0, legL=3, skin_y0=36, detail=det)
+    if bid == 'longskirt':   # 長裙：長到小腿（第 46 列），下擺微微放寬，只露出腳踝；一排下擺陰影
+        t = tone('#8a6a4a')
+        return dict(type='skirt', base=t['base'], fill=diag(t['base'], t['hi'], t['lo'], 30, 0.4),
+                    skirt_end=46, flare=2, legL=3, skin_y0=45,
+                    detail=lambda cv: [cv.px(x, 46, t['lo']) for x in range(CX-6, CX+7)])
     if bid == 'pleat':
         t = tone('#d98aa6')
         return dict(type='skirt', base=t['base'], fill=lambda x, y: t['lo'] if (x-CX) % 3 == 0 else t['base'],
@@ -182,14 +187,14 @@ def _bottom(bid, skin=None, cover=False):
     raise KeyError(bid)
 
 HEADWEAR = ('beret', 'bow', 'cap', 'star', 'beanie')
-SHOES = ('canvas', 'sneaker', 'boot', 'sandal', 'loafer', 'bare')   # bare（赤腳）是脫下鞋子後的樣子
+SHOES = ('canvas', 'sneaker', 'boot', 'sandal', 'loafer', 'martin', 'bare')   # bare（赤腳）是脫下鞋子後的樣子
 SOCKS = ('short', 'long', 'stripe')
-JACKETS = {'cardigan': '#c9a98a', 'denim': '#6c8bb3', 'sport': '#4d4f58', 'trench': '#b89a70', 'puffer': '#3a5a8a', 'hoodjk': '#8a8f9a'}   # 配色取自基本款樣板【佔位】
+JACKETS = {'cardigan': '#c9a98a', 'denim': '#6c8bb3', 'sport': '#4d4f58', 'trench': '#b89a70', 'puffer': '#3a5a8a', 'hoodjk': '#8a8f9a', 'leather': '#3a3036', 'blazer': '#4a4e66'}   # 配色取自基本款樣板【佔位】
 BAGS = ('cross', 'tote', 'pack')
-BTYPE = {'brief': 'skirt', 'jeans': 'pants', 'flare': 'pants', 'ripped': 'pants', 'track': 'pants', 'shorts': 'skirt', 'pleat': 'skirt', 'wide': 'pants'}   # 鞋子的位置依下身是褲子或裙子而不同
+BTYPE = {'brief': 'skirt', 'jeans': 'pants', 'flare': 'pants', 'ripped': 'pants', 'track': 'pants', 'shorts': 'skirt', 'pleat': 'skirt', 'wide': 'pants', 'longskirt': 'skirt'}   # 鞋子的位置依下身是褲子或裙子而不同
 IRIS = {'brown': '#3a2a28', 'blue': '#4a6aa8', 'green': '#4a8a5a', 'violet': '#7a5a9a'}  # 眼珠色【佔位色】
 TOPS = ('white', 'black', 'stripe', 'hoodie', 'tank', 'xmas', 'shirt', 'vest')   # tank（白色吊嘎）是脫下後的內衣，不是創角選項
-BOTTOMS = ('jeans', 'flare', 'ripped', 'shorts', 'track', 'pleat', 'brief', 'wide')   # brief（黑色內褲）是脫下後的內衣
+BOTTOMS = ('jeans', 'flare', 'ripped', 'shorts', 'track', 'pleat', 'brief', 'wide', 'longskirt')   # brief（黑色內褲）是脫下後的內衣
 
 def player(hair_id, skin_id, top='white', bottom='jeans', eyes='normal', mouth='mid', freckles=False, features=True, hw=None, iris='brown', hair_color='darkbrown', hw_color='red',
            shoes='canvas', shoe_color='white', socks=None, sock_color='white', jacket=None, bag=None, bag_color='blue',
@@ -198,7 +203,7 @@ def player(hair_id, skin_id, top='white', bottom='jeans', eyes='normal', mouth='
     shade, lip, blush = skin_colors(sk)
     P = dict(body='medium', skin=sk, skin_s=shade, blush=blush, lip=lip,
         hair=hair, hair_hi=hi_of(hair), hs=hs, hp=None,
-        bottom=_bottom(bottom, sk, cover=(BTYPE[bottom] == 'pants' and (bottom == 'flare' or shoes == 'boot'))), shoe=tone(HW_COLORS[shoe_color])['base'], shoe_hi=tone(HW_COLORS[shoe_color])['lo'], shoe_style=shoes, torso_len=0,
+        bottom=_bottom(bottom, sk, cover=(BTYPE[bottom] == 'pants' and (bottom == 'flare' or shoes in ('boot', 'martin')))), shoe=tone(HW_COLORS[shoe_color])['base'], shoe_hi=tone(HW_COLORS[shoe_color])['lo'], shoe_style=shoes, torso_len=0,
         iris=H(IRIS[iris]), eyes=eyes, mouth=mouth, freckles='auto' if freckles else None,
         nofeatures=not features, no_blush=bool(freckles), brow=dk(hair), wave=(hair_id == 'wavy'), fringe=FRINGE.get(hair_id))  # 有雀斑就不畫腮紅（美術規則）
     if hw: P['hw'] = dict(kind=hw, **tone(HW_COLORS[hw_color]))
