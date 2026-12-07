@@ -101,6 +101,13 @@
     const col = type === "鞋子" || type === "包包" ? color : exact ? exact.color : C.PICK_COLORS[o.id];
     return { name: o.name, type, tags: tpl ? tpl.tags : [], condition: "良好", base: tpl ? tpl.base : C.BAG_BASE, cost: 0, color: col, kept: false };
   }
+  // 配件（頭飾、眼鏡、襪子、飾品）：物品類型都是「配件」，acc 記穿在哪個部位（hw、glasses、socks、earring、necklace、bracelet）
+  function accItem(acc, o, color) {
+    return { name: o.name, type: "配件", acc, tags: [], condition: "良好", base: C.ACC_BASE, cost: 0, color, kept: false };
+  }
+  // 眼鏡與飾品沒有可選顏色，縮圖與色塊用圖層本身的第一個顏色
+  const glassColor = (id) => { const F = window.PLAYER_FACE, g = F && F.geo.glasses[id]; return g && g[0] ? g[0][2] : "#cccccc"; };
+  const jewelColor = (id) => { const F = window.PLAYER_FACE, l = F && F.layers["jewel:" + id]; return l && l[0] ? l[0].cols[0] : "#cccccc"; };
   // 創角選的衣物 → 開場衣櫃的前幾件
   function starterPicks(p) {
     const pick = (list, id) => list.find((o) => o.id === id);
@@ -123,7 +130,11 @@
     const col = () => rnd(C.HEADWEAR_COLORS).color;
     return [...lv(C.TOPS).map((o) => () => styleItem("上衣", o)), ...lv(C.BOTTOMS).map((o) => () => styleItem("下身", o)),
       ...lv(C.JACKETS).filter((o) => o.id !== "none").map((o) => () => styleItem("外套", o)),
-      ...lv(C.SHOES).map((o) => () => styleItem("鞋子", o, col())), ...lv(C.BAGS).filter((o) => o.id !== "none").map((o) => () => styleItem("包包", o, col()))];
+      ...lv(C.SHOES).map((o) => () => styleItem("鞋子", o, col())), ...lv(C.BAGS).filter((o) => o.id !== "none").map((o) => () => styleItem("包包", o, col())),
+      ...lv(C.HEADWEAR).filter((o) => o.id !== "none").map((o) => () => accItem("hw", o, col())),
+      ...lv(C.GLASSES).filter((o) => o.id !== "none").map((o) => () => accItem("glasses", o, glassColor(o.id))),
+      ...lv(C.SOCKS).filter((o) => o.id !== "none").map((o) => () => accItem("socks", o, col())),
+      ...lv(C.JEWELS).map((o) => () => accItem(o.id, o, jewelColor(o.id)))];
   }
   function refreshSocial() {
     const so = socialState();
@@ -241,7 +252,7 @@
   function newGame(p) {
     const closet = starterPicks(p).map((it, i) => ({ id: i + 1, ...it }));
     const worn = {};
-    closet.forEach((it) => { worn[SLOT_OF[it.type]] = it.id; });
+    closet.forEach((it) => { worn[slotOf(it)] = it.id; });
     const pool = C.START_ITEMS.map((n) => C.ITEM_TEMPLATES.find((t) => t.name === n));   // 固定，不隨機
     const wardrobe = pool.map((t, k) => ({ id: closet.length + k + 1, name: t.name, type: t.type, tags: t.tags, condition: "良好",
       base: t.base, cost: 0, color: t.color, kept: false }));
@@ -257,9 +268,21 @@
     S.worn = {};
     starterPicks(S.player || {}).forEach((it) => {
       const item = { ...it, id: nextItemId() };
-      S.closet.push(item); S.worn[SLOT_OF[item.type]] = item.id;
+      S.closet.push(item); S.worn[slotOf(item)] = item.id;
     });
     save();
+  }
+  // 舊存檔：創角時選的頭飾、眼鏡、襪子、飾品，轉成私人衣櫃裡穿著的配件（創角已不能選，這些改成要買）
+  function migrateAcc() {
+    if (!S || !S.closet || S.accMig) return;
+    const p = S.player || {}, add = (acc, o, color) => { if (!o) return; const it = { ...accItem(acc, o, color), id: nextItemId() }; S.closet.push(it); S.worn[acc] = it.id; };
+    const find = (list, id) => list.find((o) => o.id === id && o.id !== "none");
+    S.worn = S.worn || {};
+    add("hw", find(C.HEADWEAR, p.headwear), hexOf(p.headwearColor || "red"));
+    add("glasses", find(C.GLASSES, p.glasses), glassColor(p.glasses));
+    add("socks", find(C.SOCKS, p.socks), hexOf(p.socksColor || "white"));
+    C.JEWELS.forEach((o) => { if (p[o.id] === "on") add(o.id, o, jewelColor(o.id)); });
+    S.accMig = true; save();
   }
 
   // 目前身上穿的：私人衣櫃裡穿著的衣物；沒穿的部位是內衣（白色吊嘎、黑色內褲、赤腳），外套與包包就是沒有
@@ -270,6 +293,12 @@
     L.top = t ? OPT[t.name] : "tank"; L.bottom = b ? OPT[b.name] : "brief"; L.jacket = j ? OPT[j.name] : "none";
     L.shoes = s ? OPT[s.name] : "bare"; L.shoeHex = s ? s.color : null;
     L.bag = g2 ? OPT[g2.name] : "none"; L.bagHex = g2 ? g2.color : null;
+    const a = (slot) => get(slot), idOfHex = (h) => (C.HEADWEAR_COLORS.find((x) => x.color === h) || C.HEADWEAR_COLORS[0]).id;
+    const hw = a("hw"), gl = a("glasses"), so = a("socks");
+    L.headwear = hw ? OPT[hw.name] : "none"; if (hw) L.headwearColor = idOfHex(hw.color);
+    L.glasses = gl ? OPT[gl.name] : "none";
+    L.socks = so ? OPT[so.name] : "none"; if (so) L.socksColor = idOfHex(so.color);
+    C.JEWELS.forEach((o) => { L[o.id] = a(o.id) ? "on" : "off"; });
     if (!s) L.socks = "none";
     return L;
   }
@@ -376,9 +405,10 @@
   // 衣物縮圖：取用角色圖層中該件衣物的格子（略過皮膚），依衣物顏色套色，裁到該件的範圍。找不到圖層就退回色塊。
   // 私人衣櫃與穿搭：物品類型 → 穿著部位；物品名稱 → 創角選項 id（用來取角色圖層）
   const SLOT_OF = { 上衣: "top", 下身: "bottom", 外套: "jacket", 鞋子: "shoes", 包包: "bag" };
+  const slotOf = (it) => (it.type === "配件" ? it.acc : SLOT_OF[it.type]);
   const OPT = (() => {
     const m = {};
-    [C.TOPS, C.BOTTOMS, C.JACKETS, C.SHOES, C.BAGS].forEach((list) => list.forEach((o) => { if (o.id !== "none") m[o.name] = o.id; }));
+    [C.TOPS, C.BOTTOMS, C.JACKETS, C.SHOES, C.BAGS, C.HEADWEAR, C.GLASSES, C.SOCKS, C.JEWELS].forEach((list) => list.forEach((o) => { if (o.id !== "none") m[o.name] = o.id; }));
     return m;
   })();
   const LAYER_KEY = (() => {
@@ -388,17 +418,23 @@
     C.JACKETS.forEach((o) => { if (o.id !== "none") m[o.name] = "jacket:" + o.id; });
     C.SHOES.forEach((o) => { m[o.name] = `shoes:${o.id}:pants`; });
     C.BAGS.forEach((o) => { if (o.id !== "none") m[o.name] = "bag:" + o.id; });
+    C.HEADWEAR.forEach((o) => { if (o.id !== "none") m[o.name] = "hw:" + o.id; });
+    C.SOCKS.forEach((o) => { if (o.id !== "none") m[o.name] = "socks:" + o.id; });
+    C.JEWELS.forEach((o) => { m[o.name] = "jewel:" + o.id; });
+    C.GLASSES.forEach((o) => { if (o.id !== "none") m[o.name] = "glasses:" + o.id; });
     return m;
   })();
   const hiOf = (c) => c.map((v) => Math.min(255, Math.floor(v * 1.28) + 8)), loOf = (c) => c.map((v) => Math.floor(v * 0.72));
   const thumbCache = {};
   // 衣物圖（只有 svg）。找不到圖層回傳 null
   function thumbSvg(i) {
-    const F = window.PLAYER_FACE, key = LAYER_KEY[i.name], ls = key && F && F.layers[key];
+    const F = window.PLAYER_FACE, key = LAYER_KEY[i.name];
+    const ls = key && F && (key.startsWith("glasses:") ? (F.geo.glasses[key.slice(8)] ? [{ cols: [], runs: [], cells: F.geo.glasses[key.slice(8)] }] : null) : F.layers[key]);   // 眼鏡畫在臉上，用臉部格子
     if (!ls) return null;
     const ck = key + i.color;
     if (!thumbCache[ck]) {
-      const base = rgb(i.color), pal = { shoe: i.color, shoe_lo: toHex(loOf(base)), bag: i.color, bag_hi: toHex(hiOf(base)), bag_lo: toHex(loOf(base)) };
+      const base = rgb(i.color), pal = { shoe: i.color, shoe_lo: toHex(loOf(base)), bag: i.color, bag_hi: toHex(hiOf(base)), bag_lo: toHex(loOf(base)),
+        hw: i.color, hw_hi: toHex(hiOf(base)), hw_lo: toHex(loOf(base)), sock: i.color, sock_lo: toHex(loOf(base)) };
       const resolve = (spec) => {
         if (spec[0] === "#") return spec;
         if (spec.startsWith("skin")) return null;
@@ -407,6 +443,7 @@
       };
       let x0 = 99, x1 = -1, y0 = 99, y1 = -1, cells = "";
       for (const l of ls) {
+        (l.cells || []).forEach(([x, y, c]) => { cells += rect(x, y, 1, c); x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); });
         const cols = l.cols.map(resolve);
         for (const [x, y, w, ci] of l.runs) {
           if (!cols[ci]) continue;
@@ -533,7 +570,7 @@
   }, true);
 
   function render() {
-    ensureCloset();
+    ensureCloset(); migrateAcc();
     if (S && S.tutorial === "done" && !S.season) rollSeason();
     questCheck();
     if (S && view !== "create" && S.haggles && S.haggles.length && !modal) modal = openHaggle();
@@ -634,7 +671,7 @@
   }
 
   // 衣櫃：開放式衣架加層架。上衣與外套、下身掛在衣桿上，鞋子與包包放在層架上；點衣服開詳情，再選賣或留。
-  const RACK = [["上衣與外套", ["上衣", "外套"], "rail"], ["下身", ["下身"], "rail"], ["鞋子", ["鞋子"], "shelf"], ["包包", ["包包"], "shelf"]];
+  const RACK = [["上衣與外套", ["上衣", "外套"], "rail"], ["下身", ["下身"], "rail"], ["鞋子", ["鞋子"], "shelf"], ["包包", ["包包"], "shelf"], ["配件", ["配件"], "shelf"]];
   function piece(i, hl) {
     const svg = thumbSvg(i) || `<div class="swatch-item" style="background:${i.color};width:48px;height:48px"></div>`;
     return `<button class="piece${i.reward || i.lin ? " rewarditem" : ""}${hl ? " tutfirst" : ""}${i.condition === "有瑕疵" && !i.fixing ? " flawed" : ""}" data-item="${i.id}" aria-label="${esc(i.name)}">
@@ -968,7 +1005,7 @@
     all("[data-wear]", (b) => b.onclick = () => {
       const id = +b.dataset.wear, it = (S.closet || []).find((x) => x.id === id);
       if (!it) return;
-      const slot = SLOT_OF[it.type]; S.worn = S.worn || {};
+      const slot = slotOf(it); S.worn = S.worn || {};
       S.worn[slot] = S.worn[slot] === id ? null : id;
       if (S.tutorial === "dress" && S.worn[slot] === id) { endTutorial(); save(); render(); return; }
       save(); render();
