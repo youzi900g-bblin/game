@@ -81,16 +81,22 @@
     return S.favor[name] || 0;
   };
   const npcAllDone = () => C.NPC_TASKS.every((t) => S.npcq && S.npcq.done && S.npcq.done[t.id]);   // 三位 NPC 的任務都完成，林的任務接在後面
-  const linVisible = () => linOn() && S && tutDone() && npcAllDone() && (!linQuest() || S.day >= linQuest().appearDay);
+  const linVisible = () => linOn() && S && tutDone() && npcAllDone() && (!linQuest() || S.day >= (linQuest().appearDay || 1));
   function linProgress(q) {
     const g = q.goal;
     const cur = g.type === "sold" ? (S.stats ? S.stats.sold : 0) - linState().base
       : g.type === "linCoat" ? (linState().itemId ? (((findItem(linState().itemId) || {}).condition === "良好") ? 1 : (findItem(linState().itemId) ? 0 : 1)) : ((S.stats && S.stats.repaired) || 0) - linState().base)   // 外套找不到（不該發生）就當作完成；舊存檔沒有外套時沿用修補件數
       : g.type === "repaired" ? ((S.stats && S.stats.repaired) || 0) - linState().base
+      : g.type === "linFind" ? linFindItems(g).length
       : g.type === "money" ? S.money : capacity() - S.wardrobe.length;
     return [Math.max(0, cur), g.n];
   }
-  const linGoalText = (g) => g.type === "sold" ? `賣出 ${g.n} 件` : (g.type === "repaired" || g.type === "linCoat") ? `修補 ${g.n} 件衣服` : g.type === "money" ? `金錢達到 $${g.n}` : `衣櫃空出 ${g.n} 格`;
+  // 找衣服任務：衣櫃（待售優先，再來是私人）裡符合類型與標籤的衣服；已上架的不算
+  function linFindItems(g) {
+    const ok = (i) => i.type === g.itemType && (i.tags || []).includes(g.tag) && !i.lin && !i.reward;
+    return [...S.wardrobe.filter(ok), ...(S.closet || []).filter(ok)];
+  }
+  const linGoalText = (g) => g.type === "linFind" ? `找一件${g.tag}風格的${g.itemType}` : g.type === "sold" ? `賣出 ${g.n} 件` : (g.type === "repaired" || g.type === "linCoat") ? `修補 ${g.n} 件衣服` : g.type === "money" ? `金錢達到 $${g.n}` : `衣櫃空出 ${g.n} 格`;
 
   // 創角選的衣物 → 開場衣櫃的前幾件（規則見 config.js 的 PICK_*）
   // 款式 → 物品：有對應基本款樣板就沿用其基礎價值與標籤，沒有就沿用同類型第一個樣板（規則見 config.js 的 PICK_*）
@@ -208,17 +214,17 @@
     }).join("");
   }
   // 林（作者彩蛋）：在咖啡廳遇到。三位 NPC 的任務都完成後，首頁出現「咖啡廳」一行，按「出門」進去
-  const linAway = () => { const st = linState(); return !!linQuest() && st.phase === "active" && !!st.meetDay && S.day < st.meetDay; };   // 約定日之前林不在咖啡廳
+  const linAway = () => { const st = linState(); return !!linQuest() && ((st.phase === "active" && !!st.meetDay && S.day < st.meetDay) || (st.phase === "offer" && !!st.nextDay && S.day < st.nextDay)); };   // 約定日之前、上個任務結束後 LIN_GAP_DAYS 天內，林不在咖啡廳
   const linEvent = () => { const q = linQuest(); return !!q && !linAway() && (linState().phase === "offer" || linState().phase === "active"); };
   function cafeCard() {
     if (!linVisible()) return "";
-    const st = linState(), hint = linEvent() ? "　有人在那裡" : linAway() ? `　約好第 ${st.meetDay} 天` : "";
+    const st = linState(), hint = linEvent() ? "　有人在那裡" : linAway() && st.phase === "active" ? `　約好第 ${st.meetDay} 天` : "";
     return `<div class="tip shipline"><span><b>咖啡廳</b>${hint}</span><button class="btn small" id="cafe-go">出門</button></div>`;
   }
   function cafeView() {
     const q = linQuest(), st = linState(), away = linAway();
     const mark = linEvent() ? '<span class="mark" aria-hidden="true">!</span>' : "";
-    const note = away ? `林約好第 ${st.meetDay} 天再在這裡見面。今天沒有看到人。`
+    const note = away ? (st.phase === "active" ? `林約好第 ${st.meetDay} 天再在這裡見面。今天沒有看到人。` : "今天沒有看到林。")
       : q && st.phase === "offer" ? `${esc(q.narration)}<br>點擊！` : "點林說話。";
     return `<div class="roomwrap"><img class="room" src="art/咖啡廳.png" alt="咖啡廳" width="832" height="768">${away ? "" : `<button class="lin cafe" data-lin aria-label="林">${mark}<img src="art/林_透明.png" alt="" width="216" height="424"></button>`}</div>
       <div class="tip"><b>咖啡廳</b><br><span class="muted">${away ? esc(note) : note}</span><br><button class="btn small alt" data-nav="home">回家</button></div>`;
@@ -875,7 +881,8 @@
         return box(`<h3>林</h3><p>${esc(q.intro)}</p><div class="kv"><span>目標</span><span>${goal}</span></div><div class="kv"><span>獎勵</span><span>$${q.reward.money}</span></div>
           <div class="btns"><button class="btn main" id="lin-accept">接受</button></div>`);
       }
-      if (ready) return box(`<h3>林</h3><p>${esc(q.done)}</p><div class="kv"><span>獎勵</span><span class="money-up">+$${q.reward.money}${q.reward.favor ? `、好感度 +${q.reward.favor}` : ""}</span></div><div class="btns"><button class="btn main" id="lin-claim">領取獎勵</button></div>`);
+      const give = q.goal.type === "linFind" && ready ? linFindItems(q.goal)[0] : null;
+      if (ready) return box(`<h3>林</h3><p>${esc(q.done)}</p>${give ? `<div class="kv"><span style="white-space:nowrap">交給林</span><span>${esc(give.name)}</span></div>` : ""}<div class="kv"><span>獎勵</span><span class="money-up">+$${q.reward.money}${q.reward.favor ? `、好感度 +${q.reward.favor}` : ""}</span></div><div class="btns"><button class="btn main" id="lin-claim">領取獎勵</button></div>`);
       if (st.meetDay && q.fail) return box(`<h3>林</h3><p>${esc(q.fail)}</p><div class="kv"><span>任務失敗</span><span class="warn">好感度 ${C.LIN_FAIL_FAVOR}</span></div><div class="btns"><button class="btn main" id="lin-fail">好</button></div>`);
       return box(`<h3>林</h3><p>${esc(q.waiting || q.intro)}</p><div class="kv"><span>${goal}</span><span>${Math.min(cur, n)}/${n}</span></div><div class="btns"><button class="btn main" id="lin-close">好</button></div>`);
     }
@@ -1049,14 +1056,19 @@
       S.money += q.reward.money; flashMoney = true;
       if (q.reward.favor) { S.favor = S.favor || {}; S.favor["林"] = favorOf("林") + q.reward.favor; }
       if (st.itemId) { S.wardrobe = S.wardrobe.filter((i) => i.id !== st.itemId); showToast("已把外套還給林。"); }   // 修好的外套交還給林
-      st.q += 1; st.phase = "offer"; st.base = 0; st.itemId = null; st.meetDay = null; modal = null; save(); render();
+      if (q.goal.type === "linFind") {   // 找到的衣服交給林：從衣櫃移除，穿著中的一併脫下
+        const g = linFindItems(q.goal)[0];
+        if (g) { S.wardrobe = S.wardrobe.filter((i) => i.id !== g.id); S.closet = (S.closet || []).filter((i) => i.id !== g.id);
+          Object.keys(S.worn || {}).forEach((k) => { if (S.worn[k] === g.id) S.worn[k] = null; }); showToast(`已把「${g.name}」交給林。`); }
+      }
+      st.q += 1; st.phase = "offer"; st.base = 0; st.itemId = null; st.meetDay = null; st.failed = false; st.nextDay = S.day + C.LIN_GAP_DAYS; modal = null; save(); render();
     };
     const lf = $("#lin-fail");
     if (lf) lf.onclick = () => {   // 約定日到了外套還沒修好：外套還給林，好感度降低，任務結束（失敗）
       const st = linState();
       S.favor = S.favor || {}; S.favor["林"] = favorOf("林") + C.LIN_FAIL_FAVOR;
       if (st.itemId) { S.wardrobe = S.wardrobe.filter((i) => i.id !== st.itemId); showToast("已把外套還給林。"); }
-      st.q += 1; st.phase = "offer"; st.base = 0; st.itemId = null; st.meetDay = null; st.failed = true; modal = null; save(); render();
+      st.q += 1; st.phase = "offer"; st.base = 0; st.itemId = null; st.meetDay = null; st.failed = true; st.nextDay = S.day + C.LIN_GAP_DAYS; modal = null; save(); render();
     };
     const lx = $("#lin-close"); if (lx) lx.onclick = () => { if (modal && modal.type === "lin") { const st = linState(); if (st.phase === "offer" && !st.seenIntro) st.seenIntro = true; } modal = null; render(); };
     const rf = $("#refresh"); if (rf) rf.onclick = refreshSocial;
