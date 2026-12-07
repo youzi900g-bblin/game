@@ -110,8 +110,32 @@ def _tank(skin, shade):
         for x in range(CX-4, CX+5): cv.px(x, h, t['lo'])              # 下擺陰影
     return dict(top=dict(fill=_torso_fill(t), **t), sleeve=None, torso_hem=hem, detail=det, torso_mask=mask, pre_torso=pre, post_neck=nk)
 
+def _vest(skin, shade):
+    """針織背心（排程草稿）：無袖、V 領、下擺兩排暗色羅紋。格式同 _tank。"""
+    t = tone('#b59a78'); hem = 30
+    mask = {(x, y) for y in range(19, hem + 1) for x in range(CX-4, CX+5)}
+    opening = {19: (CX-2, CX+2), 20: (CX-1, CX+1), 21: (CX, CX)}                              # V 形領口
+    for y, (a, b) in opening.items(): mask -= {(x, y) for x in range(a, b + 1)}
+    pre = [(x, y, skin) for y, (a, b) in opening.items() for x in range(a, b + 1)]
+    nk = [(x, 19, skin) for x in range(CX-1, CX+2)]                                          # 脖子底部邊線改成皮膚
+    def det(cv, tw, h):
+        for x in range(CX-4, CX+5): cv.px(x, h, t['lo']); cv.px(x, h-1, t['lo'])             # 下擺羅紋兩排
+    return dict(top=dict(fill=_torso_fill(dict(t, hi=t['base'])), **t), sleeve=None, torso_hem=hem, detail=det, torso_mask=mask, pre_torso=pre, post_neck=nk)
+
+def _shirt():
+    """襯衫（排程草稿）：長袖、翻領、中間一條連續的門襟線、袖口與下擺各一排暗色。"""
+    t = tone('#a9c4e0')
+    def det(cv, tw, h):
+        for x in range(CX-3, CX+4): cv.px(x, 20, t['lo'])                       # 領口（翻領比 T 恤寬）
+        cv.px(CX-3, 21, t['lo']); cv.px(CX+3, 21, t['lo'])                      # 領尖往下垂（與領口連成一線）
+        for y in range(21, h): cv.px(CX, y, t['lo'])                            # 門襟
+        for x in range(CX-tw, CX+tw+1): cv.px(x, h, t['lo'])                    # 下擺陰影
+    return dict(top=dict(fill=_torso_fill(dict(t, hi=t['base'])), **t), sleeve=dict(long=True, fill=_sleeve_fill(t), cuff=t['lo'], cuff_outline=False, **t), torso_hem=30, detail=det)
+
 def _top(tid, skin=None, shade=None):
     if tid == 'tank': return _tank(skin, shade)
+    if tid == 'vest': return _vest(skin, shade)
+    if tid == 'shirt': return _shirt()
     if tid == 'white':  t = tone('#f4f1ea'); return dict(top=dict(fill=_torso_fill(dict(t, hi=t['base'])), **t), sleeve=dict(long=False, fill=_sleeve_fill(t), cuff=t['lo'], cuff_outline=False, **t), torso_hem=30, detail=_top_detail(t, 30))
     if tid == 'black':  t = tone('#2b2b30'); return dict(top=dict(fill=_torso_fill(dict(t, hi=t['base'])), **t), sleeve=dict(long=False, fill=_sleeve_fill(t), cuff=t['lo'], cuff_outline=False, **t), torso_hem=30, detail=_top_detail(t, 30))
     if tid == 'stripe':
@@ -125,23 +149,32 @@ def _top(tid, skin=None, shade=None):
     raise KeyError(tid)
 
 def _bottom(bid, skin=None, cover=False):
-    if bid in ('jeans', 'flare', 'ripped', 'track'):
-        t = tone({'track': '#4d4f58'}.get(bid, '#5f7fa8'))
+    if bid in ('jeans', 'flare', 'ripped', 'track', 'wide'):
+        t = tone({'track': '#4d4f58', 'wide': '#8c8272'}.get(bid, '#5f7fa8'))
+        if bid == 'wide': t = dict(t, hi=t['base'])   # 寬褲：布料霧面，不畫高光
         def det(cv):
             for (a, b_) in ((CX-5, CX-2), (CX+2, CX+5)):
                 for x in range(a, b_+1): cv.px(x, 47, t['lo'])                      # 褲口陰影
+            if bid == 'wide':   # 寬褲褲口陰影：外側比一般長褲多 2 格
+                for x in list(range(CX-7, CX-1)) + list(range(CX+2, CX+8)): cv.px(x, 47, t['lo'])
             if bid == 'track':
                 for y in range(32, 47): cv.px(CX-5, y, H('#9a9ca8')); cv.px(CX+5, y, H('#9a9ca8'))   # 側邊條紋
             if bid == 'ripped':   # 左膝一個破洞：露出皮膚，下緣兩格線頭
                 for x in (CX-4, CX-3):
                     for y in (38, 39): cv.px(x, y, skin)
                 cv.px(CX-4, 40, H('#f4f1ea')); cv.px(CX-3, 40, t['hi'])
-        return dict(type='pants', detail=det, legfill=diag(t['base'], t['hi'], t['lo'], 30, 0.5), flare=(bid == 'flare'), cover=((49 if bid == 'flare' else 48) if cover else 0), **t)
+        return dict(type='pants', detail=det, legfill=diag(t['base'], t['hi'], t['lo'], 30, 0.5), flare=(bid == 'flare'), wide=(bid == 'wide'), cover=((49 if bid == 'flare' else 48) if cover else 0), **t)
     if bid == 'shorts':   # 牛仔短褲：褲口在大腿中段，露出小腿；腿寬與裙子相同，所以襪子與短靴看得到
         t = tone('#6c8bb3')
         def det(cv):
             for x in list(range(CX-5, CX-1)) + list(range(CX+2, CX+6)): cv.px(x, 38, t['lo'])   # 褲口陰影
         return dict(type='skirt', shorts=True, base=t['base'], fill=diag(t['base'], t['hi'], t['lo'], 30, 0.4), skirt_end=38, flare=0, legL=3, skin_y0=39, detail=det)
+    if bid == 'shorts2':   # 短褲（排程草稿）：棉質卡其短褲，褲口在大腿下段（第 36 列），腰帶亮邊
+        t = tone('#c9b48a')
+        def det(cv):
+            for x in list(range(CX-5, CX-1)) + list(range(CX+2, CX+6)): cv.px(x, 36, t['lo'])   # 褲口陰影
+            for x in range(CX-4, CX+5): cv.px(x, 30, t['lo'])                                  # 腰帶
+        return dict(type='skirt', shorts=True, base=t['base'], fill=lambda x, y: t['base'], skirt_end=36, flare=0, legL=3, skin_y0=37, detail=det)
     if bid == 'brief':   # 黑色內褲：比牛仔短褲更短，露出大腿
         t = tone('#2b2b30')
         def det(cv):
@@ -155,15 +188,15 @@ def _bottom(bid, skin=None, cover=False):
                     detail=lambda cv: [cv.px(x, 37, t['lo']) for x in range(CX-6, CX+7)])   # 下擺陰影
     raise KeyError(bid)
 
-HEADWEAR = ('beret', 'bow', 'cap', 'star')
-SHOES = ('canvas', 'sneaker', 'boot', 'sandal', 'bare')   # bare（赤腳）是脫下鞋子後的樣子
-SOCKS = ('short', 'long', 'stripe')
-JACKETS = {'cardigan': '#c9a98a', 'denim': '#6c8bb3', 'sport': '#4d4f58'}   # 配色取自基本款樣板【佔位】
-BAGS = ('cross', 'tote', 'pack')
-BTYPE = {'brief': 'skirt', 'jeans': 'pants', 'flare': 'pants', 'ripped': 'pants', 'track': 'pants', 'shorts': 'skirt', 'pleat': 'skirt'}   # 鞋子的位置依下身是褲子或裙子而不同
+HEADWEAR = ('beret', 'bow', 'cap', 'star', 'beanie')
+SHOES = ('canvas', 'sneaker', 'boot', 'sandal', 'loafer', 'bare')   # bare（赤腳）是脫下鞋子後的樣子
+SOCKS = ('short', 'long', 'stripe', 'knee')
+JACKETS = {'cardigan': '#c9a98a', 'denim': '#6c8bb3', 'sport': '#4d4f58', 'trench': '#c4a574', 'puffer': '#3a5a8a'}   # 配色取自基本款樣板【佔位】
+BAGS = ('cross', 'tote', 'pack', 'shoulder')
+BTYPE = {'brief': 'skirt', 'jeans': 'pants', 'flare': 'pants', 'ripped': 'pants', 'track': 'pants', 'shorts': 'skirt', 'pleat': 'skirt', 'shorts2': 'skirt', 'wide': 'pants'}   # 鞋子的位置依下身是褲子或裙子而不同
 IRIS = {'brown': '#3a2a28', 'blue': '#4a6aa8', 'green': '#4a8a5a', 'violet': '#7a5a9a'}  # 眼珠色【佔位色】
-TOPS = ('white', 'black', 'stripe', 'hoodie', 'tank', 'xmas')   # tank（白色吊嘎）是脫下後的內衣，不是創角選項
-BOTTOMS = ('jeans', 'flare', 'ripped', 'shorts', 'track', 'pleat', 'brief')   # brief（黑色內褲）是脫下後的內衣
+TOPS = ('white', 'black', 'stripe', 'hoodie', 'tank', 'xmas', 'shirt', 'vest')   # tank（白色吊嘎）是脫下後的內衣，不是創角選項
+BOTTOMS = ('jeans', 'flare', 'ripped', 'shorts', 'track', 'pleat', 'brief', 'shorts2', 'wide')   # brief（黑色內褲）是脫下後的內衣
 
 def player(hair_id, skin_id, top='white', bottom='jeans', eyes='normal', mouth='mid', freckles=False, features=True, hw=None, iris='brown', hair_color='darkbrown', hw_color='red',
            shoes='canvas', shoe_color='white', socks=None, sock_color='white', jacket=None, bag=None, bag_color='blue',
@@ -179,8 +212,9 @@ def player(hair_id, skin_id, top='white', bottom='jeans', eyes='normal', mouth='
     if socks: P['socks'] = dict(kind=socks, **tone(HW_COLORS[sock_color]))
     if jacket:
         jt = tone(JACKETS[jacket])
-        jf = dict(jt, hi=jt['base']) if jacket == 'cardigan' else jt   # 針織是霧面：不畫高光
-        P['jacket'] = dict(kind=jacket, fill=_torso_fill(jf), sfill=_sleeve_fill(jt), **jt)
+        jf = dict(jt, hi=jt['base']) if jacket in ('cardigan', 'trench') else jt   # 針織是霧面：不畫高光
+        jfill = (lambda x, y: jt['hi'] if x >= CX+3 else jt['base']) if jacket == 'puffer' else _torso_fill(jf)   # 羽絨外套：絎縫圖案優先於陰影，只在右側兩欄加亮色
+        P['jacket'] = dict(kind=jacket, fill=jfill, sfill=_sleeve_fill(jt), **jt)
     if bag: P['bag'] = dict(kind=bag, **tone(HW_COLORS[bag_color]))
     P['jewel'] = dict(earring=earring, necklace=necklace, bracelet=bracelet)
     P.update(_top(top, sk, shade))
