@@ -31,9 +31,9 @@ for _ in range(2500):
     hc=random.choice(list(p.HAIR_COLORS)); hw=random.choice([None]+list(p.HEADWEAR)); hwc=random.choice(list(p.HW_COLORS))
     sh=random.choice(p.SHOES); shc=random.choice(list(p.HW_COLORS)); so=random.choice([None]+list(p.SOCKS)); soc=random.choice(list(p.HW_COLORS))
     jk=random.choice([None]+list(p.JACKETS)); bg=random.choice([None]+list(p.BAGS)); bgc=random.choice(list(p.HW_COLORS))
-    jw=[k for k in ('earring','necklace','bracelet') if random.random()<.5]
+    jw=[k for k in ('earring','necklace','bracelet','watch') if random.random()<.5]
     n+=1
     exp=build(p.player(h,s,t,b,features=False,hw=hw,hair_color=hc,hw_color=hwc,shoes=sh,shoe_color=shc,socks=so,sock_color=soc,jacket=jk,bag=bg,bag_color=bgc,
-        earring='earring' in jw,necklace='necklace' in jw,bracelet='bracelet' in jw))
+        earring='earring' in jw,necklace='necklace' in jw,bracelet='bracelet' in jw,watch='watch' in jw))
     if compose(h,s,t,b,hc,hw,hwc,sh,shc,so,soc,jk,bg,bgc,jw)!=exp: bad+=1
 print('combos',n,'mismatch',bad)
