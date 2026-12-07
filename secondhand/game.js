@@ -105,11 +105,11 @@
   function styleItem(type, o, color) {
     const exact = T(o.name), tpl = exact || (C.PICK_FALLBACK[type] ? T(C.PICK_FALLBACK[type]) : null);
     const col = type === "鞋子" || type === "包包" ? color : exact ? exact.color : C.PICK_COLORS[o.id];
-    return { name: o.name, type, tags: tpl ? tpl.tags : [], condition: "良好", base: tpl ? tpl.base : C.BAG_BASE, cost: 0, color: col, kept: false };
+    return { name: o.name, type, tags: o.tags || (tpl ? tpl.tags : []), condition: "良好", base: tpl ? tpl.base : C.BAG_BASE, cost: 0, color: col, kept: false };
   }
   // 配件（頭飾、眼鏡、襪子、飾品）：物品類型都是「配件」，acc 記穿在哪個部位（hw、glasses、socks、earring、necklace、bracelet）
   function accItem(acc, o, color) {
-    return { name: o.name, type: "配件", acc, tags: [], condition: "良好", base: C.ACC_BASE, cost: 0, color, kept: false };
+    return { name: o.name, type: "配件", acc, tags: o.tags || [], condition: "良好", base: C.ACC_BASE, cost: 0, color, kept: false };
   }
   // 眼鏡與飾品沒有可選顏色，縮圖與色塊用圖層本身的第一個顏色
   const glassColor = (id) => { const F = window.PLAYER_FACE, g = F && F.geo.glasses[id]; return g && g[0] ? g[0][2] : "#cccccc"; };
