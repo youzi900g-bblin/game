@@ -90,12 +90,6 @@ def headwear(cv,hw):
     elif k=='star':
         for (dx,dy) in [(0,0),(-1,1),(0,1),(1,1),(0,2)]: cv.px(CX+4+dx,3+dy,b)
         cv.px(CX+4,4,hi)
-    elif k=='beanie':   # 毛帽：圓頂加兩列反摺帽圍，頂端一顆毛球（亮色），帽圍下緣一排暗色
-        m={(x,y) for (x,y) in mask_poly('ell',[CX-7,1,CX+7,13]) if 2<=y<=4}
-        cv.paint(m,diag(b,b,lo,2,0.3),base=b)
-        cv.paint(rows_mask({5:(CX-7,CX+7),6:(CX-7,CX+7)}),hi,base=b)
-        for x in range(CX-7,CX+8): cv.px(x,6,lo)
-        cv.paint(rows_mask({0:(CX-1,CX+1),1:(CX-1,CX+1)}),hi,base=hi)
 def fringe_new(kind,fw,hh,sd):
     """新版劉海：由 3 到 4 束大髮束組成，底緣高低錯開、保留一點額頭，加 3 格亮線與一根散落髮絲。
     回傳 (髮束格子, 亮色格子, 髮束間的暗線格子)。"""
@@ -162,10 +156,6 @@ def draw_shoes(cv,P,x0,x1,pants=False):
         for x in range(x0,x1+1): cv.px(x,44,hi)                       # 上緣反摺
         for x in range(x0-1,x1+2): cv.px(x,50,hi)                     # 鞋跟與厚底（深色兩列）
         cv.px(x0-1,51,hi); cv.px(x1+1,51,hi)                          # 鞋跟兩角
-    elif st=='loafer':   # 樂福鞋：低筒無鞋帶，鞋口一道暗色帶，鞋面圓潤，薄鞋底加小鞋跟（鞋底暗色）
-        cv.paint(rows_mask({49:(x0,x1),50:(x0-1,x1+1),51:(x0-1,x1+1)}),sh,base=sh)
-        for x in range(x0,x1+1): cv.px(x,49,hi)                       # 鞋口
-        for x in range(x0-1,x1+2): cv.px(x,51,hi)                     # 鞋底
     elif st=='sandal':   # 涼鞋（橫向分層，正面看橫帶與鞋面之間不相連）：最上一條橫帶、一列皮膚（最後畫，不被邊線蓋掉）、兩列鞋面、一列鞋底
         cv.paint(rows_mask({51:(x0-1,x1+1)}),sh,base=sh)                                   # 鞋底
         for x in range(x0-1,x1+2): cv.px(x,51,hi) if (x-x0)%2==0 else None                 # 鞋底花紋
@@ -244,9 +234,6 @@ def build(P,want_log=False):
                     for y in range(30,end+1):
                         o,i=prof(y)
                         sp[y]=(x0-o,x1+i) if side==0 else (x0-i,x1+o)
-                elif bt.get('wide'):   # 寬褲：由臀往下，外側逐步加寬（第 34 列起外 1 格、第 40 列起外 2 格），內側不動
-                    ow=lambda y: 0 if y<34 else (1 if y<40 else 2)
-                    sp={y:((x0-ow(y),x1) if side==0 else (x0,x1+ow(y))) for y in range(30,end+1)}
                 else:
                     ext=lambda y: 1 if y>=45 else 0
                     sp={y:(x0-(ext(y) if side==0 else 0),x1+(ext(y) if side==1 else 0)) for y in range(30,end+1)}
@@ -273,8 +260,8 @@ def build(P,want_log=False):
             cv.L='socks'
             so=P.get('socks')
             if so:   # 玩家用的襪子（只在穿裙子時看得到）：short 到腳踝、long 到膝下、stripe 為長襪加橫條
-                y0={'short':46,'long':40,'stripe':40,'knee':38}[so['kind']]
-                fl=(lambda x,y: so['lo'] if (y%2==0) else so['base']) if so['kind']=='stripe' else ((lambda x,y: so['lo'] if y<=y0+1 else so['base']) if so['kind']=='knee' else so['base'])
+                y0={'short':46,'long':40,'stripe':40}[so['kind']]
+                fl=(lambda x,y: so['lo'] if (y%2==0) else so['base']) if so['kind']=='stripe' else so['base']
                 cv.paint(rows_mask({y:(x0,x1) for y in range(y0,49)}),fl,base=so['base'])
                 for x in range(x0,x1+1): cv.px(x,y0,so['lo'])
             if bt.get('sock'):
@@ -339,7 +326,7 @@ def build(P,want_log=False):
     if 'detail' in P: P['detail'](cv,tw,hem)
     if jk:
         cv.L='jacket'
-        kd=jk['kind']; h2=30+{'cardigan':3,'denim':1,'sport':2,'trench':7,'puffer':4}[kd]
+        kd=jk['kind']; h2=30+{'cardigan':3,'denim':1,'sport':2}[kd]
         if kd=='cardigan':   # 開襟：中間 3 格露出裡面的上衣
             cv.paint(rows_mask({y:(CX-tw,CX-2) for y in range(19,h2+1)}),(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19)),base=jk['base'])
             cv.paint(rows_mask({y:(CX+2,CX+tw) for y in range(19,h2+1)}),(jk.get('fill') or diag(jk['base'],jk['hi'],jk['lo'],19)),base=jk['base'])
@@ -349,12 +336,6 @@ def build(P,want_log=False):
             for x in range(CX-3,CX+4): cv.px(x,19,jk['hi'])
             if kd=='denim':
                 for sd in (-1,1): cv.px(CX+sd*3,26,jk['lo']); cv.px(CX+sd*3,27,jk['lo'])
-            elif kd=='trench':   # 風衣：腰帶一排（亮色）、下擺一排（暗色），領口亮色（長度到第 37 列）
-                for x in range(CX-tw,CX+tw+1): cv.px(x,30,jk['hi']); cv.px(x,h2,jk['lo'])
-            elif kd=='puffer':   # 羽絨外套：橫向絎縫三排連續的線、下擺一排
-                for y in (22,26,30):
-                    for x in range(CX-tw,CX+tw+1): cv.px(x,y,jk['lo'])
-                for x in range(CX-tw,CX+tw+1): cv.px(x,h2,jk['lo'])
             else:
                 for x in range(CX-tw,CX+tw+1): cv.px(x,h2,jk['lo'])
     if P.get('hood') and jk:   # 穿外套時，帽子疊在外套領口之上（圖層 hood_over）
@@ -386,10 +367,6 @@ def build(P,want_log=False):
             cv.px(CX+6,30,bg['lo']); cv.px(CX+9,30,bg['lo'])
             cv.paint(rows_mask({y:(CX+5,CX+10) for y in range(31,40)}),bg['base'],base=bg['base'])
             for x in range(CX+5,CX+11): cv.px(x,31,bg['hi']); cv.px(x,39,bg['lo'])
-        elif k=='shoulder':   # 肩背包：單條背帶由右肩直直垂下，接上腋下的橫向包身（上緣包蓋亮色、下一排暗色）
-            for y in range(18,28): cv.px(CX+3,y,bg['lo']); cv.px(CX+4,y,bg['lo'])
-            cv.paint(rows_mask({y:(CX+2,CX+9) for y in range(28,34)}),bg['base'],base=bg['base'])
-            for x in range(CX+2,CX+10): cv.px(x,28,bg['hi']); cv.px(x,29,bg['lo'])
         elif k=='pack':   # 後背包的肩帶：從肩頭越過手臂與身體的交界，沿身側下垂（上寬下窄），在腋下轉向身後
             for sd in (-1,1):   # 肩帶：自動加邊線與肩膀、背包、衣服分開；中間是包包的顏色，外緣與下端有暗部
                 m={(CX+sd*dx,y) for y in range(18,26) for dx in (3,4,5)}|{(CX+sd*dx,y) for y in (26,27) for dx in (4,5)}
