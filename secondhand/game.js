@@ -42,7 +42,9 @@
   // 單一標籤的加成：流行 +、退燒 −，其餘 0
   const tagCoef = (t) => (S.season && S.season.up === t ? C.SEASON_UP : S.season && S.season.down === t ? C.SEASON_DOWN : 0);
   // 多標籤合併：各標籤加成取平均（沒影響的標籤算 0），互相調和
-  const trendOf = (it) => (S.season && S.tutorial === "done" && it.tags.length ? it.tags.reduce((a, t) => a + tagCoef(t), 0) / it.tags.length : 0);
+  const styleTagsOf = (it) => it.tags.filter((t) => !C.SPECIAL_TAGS.includes(t));   // 特殊標籤（奢侈品）不參與流行輪替
+  const trendOf = (it) => { const ts = styleTagsOf(it); return S.season && S.tutorial === "done" && ts.length ? ts.reduce((a, t) => a + tagCoef(t), 0) / ts.length : 0; };
+  const isLux = (it) => (it.tags || []).includes("奢侈品");
   // 基礎價值＝良好狀況的價值 × 狀況係數（有瑕疵 0.6）；修補一級就回到良好
   const valueOf = (it) => Math.round(it.base * (C.COND_FACTOR[it.condition] || 1));
   const marketAdj = (it) => (S && S.market && tutDone() && S.market[it.type]) || 0;   // 整體行情：該類別今天的漲跌（−0.15 到 +0.15）
@@ -55,7 +57,7 @@
   const reviewScore = () => (S && S.review && typeof S.review.score === "number" ? S.review.score : C.REVIEW_START);
   const reviewStars = () => Math.min(5, Math.max(1, Math.floor(reviewScore() / 10)));
   const reviewBonus = () => ((reviewStars() - 3) / 2) * C.REVIEW_CHANCE_MAX;
-  const saleChance = (price, it) => { const r = price / marketPrice(it); return Math.min(1, Math.max(0, (C.SALE_CHANCE.find(([max]) => r <= max) || [0, 0.03])[1] + reviewBonus() + styleBonus())); };
+  const saleChance = (price, it) => { const r = price / marketPrice(it); const p = Math.min(1, Math.max(0, (C.SALE_CHANCE.find(([max]) => r <= max) || [0, 0.03])[1] + reviewBonus() + styleBonus())); return isLux(it) ? p * C.LUXURY_SALE_FACTOR : p; };
   // 風格加成：身上穿著同一風格的衣服達 STYLE_MIN 件，且是本季流行的風格，成交機率加 STYLE_BONUS
   function lookStyles() {
     const w = Object.values((S && S.worn) || {}), cnt = {};
@@ -161,7 +163,11 @@
     so.left -= 1;
     const pool = socialPool(), offers = [];
     for (let k = 0; k < C.SOCIAL_BATCH; k++) {
-      const item = rnd(pool)();
+      let item = rnd(pool)();
+      if (S.day >= C.LUXURY_FROM_DAY && Math.random() < C.LUXURY_CHANCE) {   // 偶爾出現奢侈品：沿用現有款式，加特殊標籤、基礎價值乘倍數
+        const lux = pool.map((f) => f()).filter((i) => C.LUXURY_NAMES.includes(i.name));
+        if (lux.length) { item = rnd(lux); item.tags = [...item.tags, "奢侈品"]; item.base = Math.round(item.base * C.LUXURY_BASE_MULT); }
+      }
       if (Math.random() < C.FLAW_CHANCE) { item.condition = "有瑕疵"; item.flaw = rnd(C.FLAW_NOTES); }
       const f = C.SOCIAL_PRICE_MIN + Math.random() * (C.SOCIAL_PRICE_MAX - C.SOCIAL_PRICE_MIN);
       const ask = Math.max(C.SOCIAL_PRICE_ROUND, Math.round(marketPrice(item) * f / C.SOCIAL_PRICE_ROUND) * C.SOCIAL_PRICE_ROUND);
@@ -703,10 +709,10 @@
 
   // 衣櫃：開放式衣架加層架。上衣與外套、下身掛在衣桿上，鞋子與包包放在層架上；點衣服開詳情，再選賣或留。
   const RACK = [["上衣與外套", ["上衣", "外套"], "rail"], ["下身", ["下身"], "rail"], ["鞋子", ["鞋子"], "shelf"], ["包包", ["包包"], "shelf"], ["配件", ["配件"], "shelf"]];
-  function piece(i, hl) {
+  function piece(i, hl) {   // 奢侈品在名稱下多一個標記
     const svg = thumbSvg(i) || `<div class="swatch-item" style="background:${i.color};width:48px;height:48px"></div>`;
     return `<button class="piece${i.reward || i.lin ? " rewarditem" : ""}${hl ? " tutfirst" : ""}${i.condition === "有瑕疵" && !i.fixing ? " flawed" : ""}" data-item="${i.id}" aria-label="${esc(i.name)}">
-      <span class="pic">${svg}</span><span class="pname">${esc(i.name)}</span>${i.fixing ? '<span class="chip flaw">整理中</span>' : i.condition === "有瑕疵" ? '<span class="chip flaw">有瑕疵</span>' : ""}</button>`;
+      <span class="pic">${svg}</span><span class="pname">${esc(i.name)}</span>${isLux(i) ? '<span class="chip">奢侈品</span>' : ""}${i.fixing ? '<span class="chip flaw">整理中</span>' : i.condition === "有瑕疵" ? '<span class="chip flaw">有瑕疵</span>' : ""}</button>`;
   }
   let wardView = "stock", ccat = "全部";
   function wardrobeView() {
