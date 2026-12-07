@@ -120,23 +120,23 @@ const CONFIG = {
   TOPS: [
     { id: "white", name: "白 T 恤" }, { id: "black", name: "黑 T 恤" },
     { id: "stripe", name: "條紋 T 恤" }, { id: "hoodie", name: "連帽 T" },
-    { id: "shirt", name: "襯衫", draft: true }, { id: "vest", name: "背心", draft: true },   // draft：排程草稿，網址加 ?draft 才看得到
+    { id: "shirt", name: "襯衫" }, { id: "vest", name: "背心" },   // draft: true 的選項只有網址加 ?draft 才看得到
     { id: "xmas", name: "聖誕毛衣", reward: true },   // reward：教學完成獎勵專用，不出現在創角與社群
   ],
   BOTTOMS: [
     { id: "jeans", name: "直筒牛仔褲" }, { id: "flare", name: "喇叭牛仔褲" }, { id: "ripped", name: "破洞牛仔褲" }, { id: "shorts", name: "牛仔短褲" },
     { id: "track", name: "運動長褲" }, { id: "pleat", name: "百褶裙" },
-    { id: "wide", name: "寬褲", draft: true },
+    { id: "wide", name: "寬褲" },
   ],
   EYES: [{ id: "closed", name: "瞇眼" }, { id: "normal", name: "一般" }, { id: "big", name: "大眼" }],
   MOUTHS: [{ id: "small", name: "小嘴" }, { id: "mid", name: "一般" }, { id: "wide", name: "大嘴" }],
   EYE_COLORS: [{ id: "brown", name: "深褐" }, { id: "blue", name: "藍" }, { id: "green", name: "綠" }, { id: "violet", name: "紫" }],
-  HEADWEAR: [{ id: "none", name: "無" }, { id: "beret", name: "貝雷帽" }, { id: "bow", name: "蝴蝶結" }, { id: "cap", name: "網帽" }, { id: "star", name: "星星髮夾" }, { id: "beanie", name: "毛帽", draft: true }],
+  HEADWEAR: [{ id: "none", name: "無" }, { id: "beret", name: "貝雷帽" }, { id: "bow", name: "蝴蝶結" }, { id: "cap", name: "網帽" }, { id: "star", name: "星星髮夾" }, { id: "beanie", name: "毛帽" }],
   // 隨機名字用的名單【佔位】，每個不超過 8 字
   RANDOM_NAMES: ["小雨", "小晴", "阿橘", "小米", "糖糖", "心心", "小柚", "莓莓", "芝芝", "嘟嘟", "小布", "阿福", "柚子", "小滿", "圓圓", "小棠", "咪咪", "阿秋", "小暖", "豆豆"],
-  SHOES: [{ id: "canvas", name: "帆布鞋" }, { id: "sneaker", name: "運動鞋" }, { id: "boot", name: "短靴" }, { id: "sandal", name: "涼鞋" }, { id: "loafer", name: "樂福鞋", draft: true }],
+  SHOES: [{ id: "canvas", name: "帆布鞋" }, { id: "sneaker", name: "運動鞋" }, { id: "boot", name: "短靴" }, { id: "sandal", name: "涼鞋" }, { id: "loafer", name: "樂福鞋" }],
   SOCKS: [{ id: "none", name: "無" }, { id: "short", name: "短襪" }, { id: "long", name: "長襪" }, { id: "stripe", name: "條紋襪" }],
-  JACKETS: [{ id: "none", name: "無" }, { id: "cardigan", name: "針織開襟衫" }, { id: "denim", name: "牛仔外套" }, { id: "sport", name: "運動外套" }, { id: "trench", name: "風衣", draft: true }, { id: "puffer", name: "羽絨外套", draft: true }, { id: "hoodjk", name: "連帽外套", draft: true }],
+  JACKETS: [{ id: "none", name: "無" }, { id: "cardigan", name: "針織開襟衫" }, { id: "denim", name: "牛仔外套" }, { id: "sport", name: "運動外套" }, { id: "trench", name: "風衣" }, { id: "puffer", name: "羽絨外套" }, { id: "hoodjk", name: "連帽外套" }],
   BAGS: [{ id: "none", name: "無" }, { id: "cross", name: "斜背包" }, { id: "tote", name: "托特包" }, { id: "pack", name: "後背包" }],
   ONOFF: [{ id: "off", name: "無" }, { id: "on", name: "有" }],
   GLASSES: [{ id: "none", name: "無" }, { id: "round", name: "棕圓框" }, { id: "square", name: "黑方框" }, { id: "rimless", name: "無框" }, { id: "gold", name: "金絲" }, { id: "pink", name: "粉框" }, { id: "sun", name: "墨鏡" }],
