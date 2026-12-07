@@ -237,14 +237,13 @@
     save(); if (!silent) showToast(`已買下「${o.item.name}」$${price}`);
   }
 
-  // 新遊戲：創角穿的衣物自動放進私人衣櫃並穿在身上；待售衣櫃是隨機的基本款
+  // 新遊戲：開場穿的衣物（DEFAULT_LOOK）放進私人衣櫃並穿在身上；待售衣櫃是固定的 START_ITEMS
   function newGame(p) {
     const closet = starterPicks(p).map((it, i) => ({ id: i + 1, ...it }));
     const worn = {};
     closet.forEach((it) => { worn[SLOT_OF[it.type]] = it.id; });
-    const have = new Set(closet.map((x) => x.name));
-    const pool = C.ITEM_TEMPLATES.filter((t) => !have.has(t.name)).sort(() => Math.random() - 0.5);
-    const wardrobe = pool.slice(0, C.START_ITEM_COUNT).map((t, k) => ({ id: closet.length + k + 1, name: t.name, type: t.type, tags: t.tags, condition: "良好",
+    const pool = C.START_ITEMS.map((n) => C.ITEM_TEMPLATES.find((t) => t.name === n));   // 固定，不隨機
+    const wardrobe = pool.map((t, k) => ({ id: closet.length + k + 1, name: t.name, type: t.type, tags: t.tags, condition: "良好",
       base: t.base, cost: 0, color: t.color, kept: false }));
     return { player: p, money: C.START_MONEY, day: 1, wardrobe, closet, worn, listings: [],
       tutorial: "goWardrobe", settings: { contrast: false }, social: { left: C.SOCIAL_REFRESHES, offers: [], seq: 0 }, stats: { sold: 0 } };
@@ -586,9 +585,8 @@
   // 創角分頁：每頁列出的欄位（key、顯示名、選項清單、是否用色塊）
   const CREATE_TABS = [
     { id: "face", name: "臉部", fields: [["skin", "膚色", () => C.SKIN_TONES, true], ["eyes", "眼睛", () => C.EYES], ["iris", "眼珠顏色", () => C.EYE_COLORS], ["mouth", "嘴巴", () => C.MOUTHS], ["freckles", "雀斑", () => C.FRECKLES]] },
-    { id: "hair", name: "髮型與頭飾", fields: [["hair", "髮型", () => C.HAIR_STYLES], ["hairColor", "髮色", () => C.HAIR_COLORS, true], ["headwear", "頭飾", () => C.HEADWEAR], ["headwearColor", "頭飾顏色", () => C.HEADWEAR_COLORS, true]] },
-    { id: "outfit", name: "服裝", fields: [["top", "上衣", () => C.TOPS], ["bottom", "下身", () => C.BOTTOMS], ["jacket", "外套", () => C.JACKETS], ["shoes", "鞋子", () => C.SHOES], ["shoesColor", "鞋子顏色", () => C.HEADWEAR_COLORS, true], ["socks", "襪子（穿裙子時看得到）", () => C.SOCKS], ["socksColor", "襪子顏色", () => C.HEADWEAR_COLORS, true]] },
-    { id: "acc", name: "配件", fields: [["glasses", "眼鏡", () => C.GLASSES], ["bag", "包包", () => C.BAGS], ["bagColor", "包包顏色", () => C.HEADWEAR_COLORS, true], ["earring", "耳環", () => C.ONOFF], ["necklace", "項鍊", () => C.ONOFF], ["bracelet", "手環", () => C.ONOFF]] },
+    { id: "hair", name: "髮型", fields: [["hair", "髮型", () => C.HAIR_STYLES], ["hairColor", "髮色", () => C.HAIR_COLORS, true]] },
+    // 服裝、配件、頭飾都是之後買得到的東西，創角不給選（使用者要求，避免開局不公平）；開場一律穿 DEFAULT_LOOK
   ];
   let createTab = "face";
   // 排程新做的衣服在 config.js 標 draft: true，只有網址加 ?draft 才看得到，使用者標「通過」後才移除旗標
@@ -928,10 +926,7 @@
       $("#rnd-name").onclick = () => { draft.name = C.RANDOM_NAMES[Math.floor(Math.random() * C.RANDOM_NAMES.length)]; render(); };
       $("#rnd-look").onclick = () => {
         Object.assign(draft, { hair: pick(C.HAIR_STYLES), skin: pick(C.SKIN_TONES), eyes: pick(C.EYES), iris: pick(C.EYE_COLORS), mouth: pick(C.MOUTHS),
-          freckles: pick(C.FRECKLES), headwear: pick(C.HEADWEAR), glasses: pick(C.GLASSES), top: pick(C.TOPS), bottom: pick(C.BOTTOMS),
-          hairColor: pick(C.HAIR_COLORS), headwearColor: pick(C.HEADWEAR_COLORS), shoes: pick(C.SHOES), shoesColor: pick(C.HEADWEAR_COLORS),
-          socks: pick(C.SOCKS), socksColor: pick(C.HEADWEAR_COLORS), jacket: pick(C.JACKETS), bag: pick(C.BAGS), bagColor: pick(C.HEADWEAR_COLORS),
-          earring: pick(C.ONOFF), necklace: pick(C.ONOFF), bracelet: pick(C.ONOFF) });
+          freckles: pick(C.FRECKLES), hairColor: pick(C.HAIR_COLORS) });
         render();
       };
       $("#start").onclick = () => {

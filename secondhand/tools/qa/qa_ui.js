@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
     p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
     await p.goto('file://' + path.resolve(__dirname, '../../index.html')); await p.evaluate(() => localStorage.clear()); await p.reload();
     await p.fill('#nm', '小雨');
-    for (const tab of ['face', 'hair', 'outfit', 'acc']) { await p.click(`[data-ctab="${tab}"]`); await p.screenshot({ path: path.join(SP, `ui_${n}_${tab}.png`) }); }
+    for (const tab of ['face', 'hair']) { await p.click(`[data-ctab="${tab}"]`); await p.screenshot({ path: path.join(SP, `ui_${n}_${tab}.png`) }); }
     const over = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
     const small = await p.evaluate(() => [...document.querySelectorAll('.opt,.btn')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.width < 44 || r.height < 44); }).length);
     console.log(n, 'overflow', over, 'small', small);
